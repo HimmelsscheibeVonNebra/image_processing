@@ -45,24 +45,32 @@ async function loadFFmpeg() {
   ffmpeg = runtime;
 }
 
-async function extractFrames({ fps, limit, sample, file, start = 0 }) {
+async function openSource({ file, sample }) {
   videoSettings ??= await import("./video-input.js");
-  const { frameArguments, localVideoError, LOCAL_VIDEO_NAME } = videoSettings;
+  const { localVideoError, LOCAL_VIDEO_NAME } = videoSettings;
   const fileError = localVideoError(file);
   if (fileError) throw new Error(fileError);
-  if (!Number.isFinite(start) || start < 0 || ![1, 2, 5, 10].includes(fps) || ![1, 4, 8, 12].includes(limit)) {
-    throw new Error("추출 설정이 올바르지 않습니다.");
-  }
   await loadFFmpeg();
+
   const filename = file ? LOCAL_VIDEO_NAME : sample === "objects.webm" ? "objects.webm" : "sample.webm";
   if (file) {
     ffmpeg.FS.writeFile(filename, new Uint8Array(await file.arrayBuffer()));
   } else if (!loadedVideos.has(filename)) {
     const response = await fetch(filename);
     if (!response.ok) throw new Error("예제 영상을 불러오지 못했습니다.");
-    ffmpeg.FS.writeFile("/" + filename, new Uint8Array(await response.arrayBuffer()));
+    ffmpeg.FS.writeFile(filename, new Uint8Array(await response.arrayBuffer()));
     loadedVideos.add(filename);
   }
+  return filename;
+}
+
+async function extractFrames(source) {
+  const { fps, limit, file, start } = source;
+  if (!Number.isFinite(start) || start < 0 || ![1, 2, 5, 10].includes(fps) || ![1, 4, 8, 12].includes(limit)) {
+    throw new Error("추출 설정이 올바르지 않습니다.");
+  }
+  const filename = await openSource(source);
+  const { frameArguments } = videoSettings;
   message("status", "프레임 추출 중…");
   try {
     ffmpeg.exec("-hide_banner", ...frameArguments({ filename, start, fps, limit, local: Boolean(file) }));
@@ -78,34 +86,41 @@ async function extractFrames({ fps, limit, sample, file, start = 0 }) {
   }
 }
 
-async function encodeVideo({ frames, fps, width, height }) {
+async function encodeVideo({ frames, source, width, height }) {
+  const { fps, start, file } = source;
   if (!frames.length || frames.length > 12 || ![1, 2, 5, 10].includes(fps)
+      || !Number.isFinite(start) || start < 0
       || !Number.isInteger(width) || width < 2 || width > 1280 || width % 2
       || !Number.isInteger(height) || height < 2 || height > 1280 || height % 2) {
     throw new Error("결과 영상의 프레임 설정이 올바르지 않습니다.");
   }
-  await loadFFmpeg();
+  const sourceName = await openSource(source);
   const filename = "yolo-result.mp4";
   const input = "annotated.rgba";
   const frameSize = width * height * 4;
-  const file = ffmpeg.FS.open(input, "w+");
+  let stream;
   try {
+    stream = ffmpeg.FS.open(input, "w+");
     for (const [index, frame] of frames.entries()) {
       const bytes = new Uint8Array(frame);
       if (bytes.length !== frameSize) throw new Error("결과 프레임 크기가 서로 다릅니다.");
-      ffmpeg.FS.write(file, bytes, 0, bytes.length, index * frameSize);
+      ffmpeg.FS.write(stream, bytes, 0, bytes.length, index * frameSize);
     }
     ffmpeg.exec("-hide_banner", "-f", "rawvideo", "-pixel_format", "rgba",
       "-video_size", `${width}x${height}`, "-framerate", String(fps),
-      "-i", input, "-frames:v", String(frames.length), "-an", "-pix_fmt", "yuv420p",
+      "-i", input, "-ss", String(start), "-i", sourceName, "-map", "0:v:0", "-map", "1:a:0?",
+      "-t", String(frames.length / fps), "-pix_fmt", "yuv420p", "-c:a", "aac",
       "-c:v", "libx264", "-preset", "ultrafast", "-movflags", "+faststart", "-threads", "1", filename);
     if (ffmpeg.ret !== 0) throw new Error(`결과 영상 인코딩 실패 (종료 코드: ${ffmpeg.ret})`);
     const bytes = ffmpeg.FS.readFile(filename);
     self.postMessage({ type: "video", value: bytes }, [bytes.buffer]);
   } finally {
     ffmpeg.reset();
-    ffmpeg.FS.close(file);
-    ffmpeg.FS.unlink(input);
+    if (stream) {
+      ffmpeg.FS.close(stream);
+      ffmpeg.FS.unlink(input);
+    }
+    if (file) ffmpeg.FS.unlink(sourceName);
     if (ffmpeg.FS.analyzePath(filename).exists) ffmpeg.FS.unlink(filename);
   }
 }

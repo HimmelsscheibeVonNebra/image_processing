@@ -16,7 +16,7 @@ export function setupDetector(panel, encodeVideo) {
   let job;
   let timer;
   let images = [];
-  let fps;
+  let source;
   let videoURL;
 
   function clearImage() {
@@ -76,7 +76,7 @@ export function setupDetector(panel, encodeVideo) {
     }
   }
 
-  async function showVideo(detections, framesWithDetections, current, rate) {
+  async function showVideo(detections, framesWithDetections, current, input) {
     status.textContent = "검출 박스와 신뢰도를 영상에 합성하는 중…";
     const rendered = [];
     const frameCanvas = document.createElement("canvas");
@@ -94,7 +94,7 @@ export function setupDetector(panel, encodeVideo) {
       if (current !== job) return;
     }
     status.textContent = "FFmpeg로 결과 영상을 만드는 중…";
-    const bytes = await encodeVideo(rendered, rate, Math.ceil(frameCanvas.width / 2) * 2, Math.ceil(frameCanvas.height / 2) * 2, current.signal);
+    const bytes = await encodeVideo(rendered, input, Math.ceil(frameCanvas.width / 2) * 2, Math.ceil(frameCanvas.height / 2) * 2, current.signal);
     if (current !== job) return;
     videoURL = URL.createObjectURL(new Blob([bytes], { type: "video/mp4" }));
     video.src = videoURL;
@@ -108,7 +108,7 @@ export function setupDetector(panel, encodeVideo) {
     if (job || !selected) return;
     job = new AbortController();
     const current = job;
-    const rate = fps;
+    const inputSource = source;
     updateControls();
     clearImage();
     if (all) clearVideo();
@@ -124,7 +124,7 @@ export function setupDetector(panel, encodeVideo) {
           if (data.status) status.textContent = data.status;
           if (data.error) cancel(`검출 실패: ${data.error}`);
           if (data.detections) await show(selected.bytes, data.detections, current);
-          if (data.batch) await showVideo(data.batch, data.framesWithDetections, current, rate);
+          if (data.batch) await showVideo(data.batch, data.framesWithDetections, current, inputSource);
         } catch (error) {
           if (current === job) cancel(`결과를 만드는 데 실패했습니다: ${error.message}`);
         }
@@ -141,10 +141,10 @@ export function setupDetector(panel, encodeVideo) {
   batch.addEventListener("click", () => run(true));
   stop.addEventListener("click", () => cancel("검출을 중지했습니다."));
 
-  return function setFrames(next, rate) {
+  return function setFrames(next, input) {
     cancel();
     images = next;
-    fps = rate;
+    source = input;
     frames.replaceChildren();
     for (const [index, image] of images.entries()) frames.add(new Option(image.name, index));
     clearImage();

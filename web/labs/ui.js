@@ -1,4 +1,4 @@
-import { setupDetector } from "./yolo-ui.js?v=4";
+import { setupDetector } from "./yolo-ui.js?v=5";
 import { frameArguments, localVideoError, LOCAL_VIDEO_NAME } from "./video-input.js";
 
 const panel = document.querySelector("[data-lab]");
@@ -21,12 +21,12 @@ const reset = panel.querySelector("#lab-reset");
 const status = panel.querySelector("#lab-status");
 const log = panel.querySelector("#lab-log");
 const gallery = panel.querySelector("#lab-gallery");
-const workerURL = new URL("worker.js?v=4", import.meta.url);
+const workerURL = new URL("worker.js?v=5", import.meta.url);
 let worker;
 let timer;
 let imageURLs = [];
 let previewURL;
-let extractionFPS;
+let extraction;
 let videoRequest;
 
 function clearResults() {
@@ -80,7 +80,7 @@ function showImages(images) {
   }
 }
 
-function encodeVideo(frames, rate, width, height, signal) {
+function encodeVideo(frames, source, width, height, signal) {
   return new Promise((resolve, reject) => {
     const abort = () => {
       worker?.terminate();
@@ -101,7 +101,7 @@ function encodeVideo(frames, rate, width, height, signal) {
     videoRequest = { resolve: bytes => settle(resolve, bytes), reject: error => settle(reject, error) };
     signal.addEventListener("abort", abort, { once: true });
     try {
-      worker.postMessage({ kind: "encode", frames, fps: rate, width, height }, frames);
+      worker.postMessage({ kind: "encode", frames, source, width, height }, frames);
     } catch (error) {
       videoRequest.reject(error);
     }
@@ -129,7 +129,7 @@ function startWorker() {
     }
     if (type === "done") {
       showImages(value);
-      setFrames?.(value, extractionFPS);
+      setFrames?.(value, extraction);
       finish(value.length ? `완료 · PNG ${value.length}개`
         : "추출된 프레임이 없습니다. 시작 시간을 앞당기거나 초당 추출 수를 바꿔 보세요.");
     }
@@ -209,7 +209,7 @@ run.addEventListener("click", () => {
     const input = editor
       ? { kind, code: editor.value }
       : settings();
-    extractionFPS = input.fps;
+    extraction = input;
     worker.postMessage(input);
     timer = setTimeout(() => finish("실행 시간이 초과됐습니다. 다시 시도하세요.", true), 120000);
   } catch (error) {

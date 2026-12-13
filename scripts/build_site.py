@@ -182,7 +182,7 @@ def browser_lab(source, prefix):
           <div id="detect-video-output" hidden>
             <video class="lab-video detect-video" controls preload="metadata" aria-label="검출 박스와 신뢰도를 표시한 결과 영상"></video>
             <p><a class="button" download="yolo-result.mp4">결과 영상 다운로드</a></p>
-            <p>추출한 프레임을 추출 FPS로 재생하는 무음 MP4 영상입니다.</p>
+            <p>추출한 프레임을 지정한 FPS로 재생합니다. 원본에 소리가 있으면 같은 구간의 오디오도 포함합니다.</p>
           </div>
         </section>"""
     return f"""<section id="browser-lab" class="browser-lab" data-lab="{kind}">
@@ -199,7 +199,7 @@ def browser_lab(source, prefix):
       <details><summary>실행 로그</summary><pre id="lab-log" tabindex="0"></pre></details>
 {detector}
     </section>
-    <script type="module" src="{prefix}web/labs/ui.js?v=4"></script>"""
+    <script type="module" src="{prefix}web/labs/ui.js?v=5"></script>"""
 
 
 def render(source, *, chapters=(), sequence=(), track=""):
