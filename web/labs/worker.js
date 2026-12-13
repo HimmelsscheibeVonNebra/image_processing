@@ -33,6 +33,18 @@ async function runPython(code) {
   }
 }
 
+async function loadFFmpeg() {
+  if (ffmpeg) return;
+  message("status", "FFmpeg 엔진을 불러오는 중…");
+  const script = FFMPEG + "ffmpeg-core.js";
+  importScripts(script);
+  const runtime = await createFFmpegCore({
+    mainScriptUrlOrBlob: script + "#" + btoa(JSON.stringify({ wasmURL: FFMPEG + "ffmpeg-core.wasm" })),
+  });
+  runtime.setLogger(({ message: line }) => message("log", line));
+  ffmpeg = runtime;
+}
+
 async function extractFrames({ fps, limit, sample, file, start = 0 }) {
   videoSettings ??= await import("./video-input.js");
   const { frameArguments, localVideoError, LOCAL_VIDEO_NAME } = videoSettings;
@@ -41,16 +53,7 @@ async function extractFrames({ fps, limit, sample, file, start = 0 }) {
   if (!Number.isFinite(start) || start < 0 || ![1, 2, 5, 10].includes(fps) || ![1, 4, 8, 12].includes(limit)) {
     throw new Error("추출 설정이 올바르지 않습니다.");
   }
-  if (!ffmpeg) {
-    message("status", "FFmpeg 엔진을 불러오는 중…");
-    const script = FFMPEG + "ffmpeg-core.js";
-    importScripts(script);
-    const runtime = await createFFmpegCore({
-      mainScriptUrlOrBlob: script + "#" + btoa(JSON.stringify({ wasmURL: FFMPEG + "ffmpeg-core.wasm" })),
-    });
-    runtime.setLogger(({ message: line }) => message("log", line));
-    ffmpeg = runtime;
-  }
+  await loadFFmpeg();
   const filename = file ? LOCAL_VIDEO_NAME : sample === "objects.webm" ? "objects.webm" : "sample.webm";
   if (file) {
     ffmpeg.FS.writeFile(filename, new Uint8Array(await file.arrayBuffer()));
@@ -75,8 +78,44 @@ async function extractFrames({ fps, limit, sample, file, start = 0 }) {
   }
 }
 
+async function encodeVideo({ frames, fps, width, height }) {
+  if (!frames.length || frames.length > 12 || ![1, 2, 5, 10].includes(fps)
+      || !Number.isInteger(width) || width < 2 || width > 1280 || width % 2
+      || !Number.isInteger(height) || height < 2 || height > 1280 || height % 2) {
+    throw new Error("결과 영상의 프레임 설정이 올바르지 않습니다.");
+  }
+  await loadFFmpeg();
+  const filename = "yolo-result.mp4";
+  const input = "annotated.rgba";
+  const frameSize = width * height * 4;
+  const file = ffmpeg.FS.open(input, "w+");
+  try {
+    for (const [index, frame] of frames.entries()) {
+      const bytes = new Uint8Array(frame);
+      if (bytes.length !== frameSize) throw new Error("결과 프레임 크기가 서로 다릅니다.");
+      ffmpeg.FS.write(file, bytes, 0, bytes.length, index * frameSize);
+    }
+    ffmpeg.exec("-hide_banner", "-f", "rawvideo", "-pixel_format", "rgba",
+      "-video_size", `${width}x${height}`, "-framerate", String(fps),
+      "-i", input, "-frames:v", String(frames.length), "-an", "-pix_fmt", "yuv420p",
+      "-c:v", "libx264", "-preset", "ultrafast", "-movflags", "+faststart", "-threads", "1", filename);
+    if (ffmpeg.ret !== 0) throw new Error(`결과 영상 인코딩 실패 (종료 코드: ${ffmpeg.ret})`);
+    const bytes = ffmpeg.FS.readFile(filename);
+    self.postMessage({ type: "video", value: bytes }, [bytes.buffer]);
+  } finally {
+    ffmpeg.reset();
+    ffmpeg.FS.close(file);
+    ffmpeg.FS.unlink(input);
+    if (ffmpeg.FS.analyzePath(filename).exists) ffmpeg.FS.unlink(filename);
+  }
+}
+
 self.onmessage = async ({ data }) => {
   try {
+    if (data.kind === "encode") {
+      await encodeVideo(data);
+      return;
+    }
     const images = data.kind === "python" ? await runPython(data.code) : await extractFrames(data);
     self.postMessage({ type: "done", value: images }, images.map(({ bytes }) => bytes.buffer));
   } catch (error) {

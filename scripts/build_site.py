@@ -166,15 +166,24 @@ def browser_lab(source, prefix):
           <pre><code id="lab-command">ffmpeg -i sample.webm -map 0:v:0 -vf "fps=2" -frames:v 4 frame-%02d.png</code></pre>"""
         detector = """<section id="yolo-lab" class="browser-lab">
           <h2>YOLOv8n 객체 검출</h2>
-          <p>내 동영상이나 예제에서 프레임을 추출한 뒤, 여기서 프레임을 골라 검출합니다. 첫 검출 시 모델과 실행 환경을 내려받습니다.</p>
+          <p>내 동영상이나 예제에서 프레임을 추출한 뒤, 한 장을 검출하거나 추출한 프레임 전체로 결과 영상을 만들 수 있습니다. 첫 검출 시 모델과 실행 환경을 내려받습니다.</p>
           <div class="lab-options">
             <label>추출한 프레임<select id="detect-frame" disabled></select></label>
             <label>최소 신뢰도<select id="detect-confidence"><option value="0.15">15%</option><option value="0.25" selected>25%</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="0.9">90%</option></select></label>
           </div>
-          <div class="actions"><button type="button" class="button primary" id="detect-run" disabled>객체 검출</button></div>
+          <div class="actions">
+            <button type="button" class="button primary" id="detect-all" disabled>전체 프레임 검출 · 영상 만들기</button>
+            <button type="button" class="button" id="detect-run" disabled>객체 검출</button>
+            <button type="button" class="button" id="detect-stop" disabled>중지</button>
+          </div>
           <p id="detect-status" role="status">먼저 FFmpeg로 프레임을 추출하세요.</p>
           <canvas id="detect-canvas" aria-label="검출 박스가 그려진 영상 프레임" hidden></canvas>
           <ul id="detect-results"></ul>
+          <div id="detect-video-output" hidden>
+            <video class="lab-video detect-video" controls preload="metadata" aria-label="검출 박스와 신뢰도를 표시한 결과 영상"></video>
+            <p><a class="button" download="yolo-result.mp4">결과 영상 다운로드</a></p>
+            <p>추출한 프레임을 추출 FPS로 재생하는 무음 MP4 영상입니다.</p>
+          </div>
         </section>"""
     return f"""<section id="browser-lab" class="browser-lab" data-lab="{kind}">
       <h2>브라우저 실습</h2>
@@ -190,7 +199,7 @@ def browser_lab(source, prefix):
       <details><summary>실행 로그</summary><pre id="lab-log" tabindex="0"></pre></details>
 {detector}
     </section>
-    <script type="module" src="{prefix}web/labs/ui.js?v=3"></script>"""
+    <script type="module" src="{prefix}web/labs/ui.js?v=4"></script>"""
 
 
 def render(source, *, chapters=(), sequence=(), track=""):

@@ -32,7 +32,7 @@ ffprobe -v error -select_streams v:0 -show_packets \
 <p>출력에서 패킷 세 개를 골라 시각을 직접 환산합니다. 이어서 <code>ffmpeg -i out/ffmpeg/input.mkv -c copy out/ffmpeg/copy.mkv</code>를 실행하고 재인코딩 없이 패킷을 새 파일에 쓰는 경로를 그립니다.</p>
 <p><a href="https://github.com/FFmpeg/FFmpeg">FFmpeg 소스</a> · <a href="https://ffmpeg.org/ffprobe.html">ffprobe 문서</a></p>
 <h2>FFmpeg에서 YOLO로 연결하기</h2>
-<p>아래 실습에서 <strong>내 동영상 파일</strong>을 선택하거나 <strong>NASA 우주비행사</strong> 예제를 고른 다음 프레임을 추출합니다. 원하는 구간은 시작 시간(초)으로 지정합니다. 그 PNG를 선택해 YOLOv8n으로 검출할 수 있습니다. 예제 영상은 NASA의 Eileen Collins 공개 사진을 2초 동영상으로 만든 것입니다. <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut">사진 출처와 공개 이용 정보</a></p>
+<p>아래 실습에서 <strong>내 동영상 파일</strong>을 선택하거나 <strong>NASA 우주비행사</strong> 예제를 고른 다음 프레임을 추출합니다. 원하는 구간은 시작 시간(초)으로 지정합니다. PNG 하나를 선택해 YOLOv8n으로 검출하거나 <strong>전체 프레임 검출 · 영상 만들기</strong>를 눌러 결과를 재생하고 내려받을 수 있습니다. 결과는 추출 순서와 FPS를 사용한 무음 MP4입니다. 예제 영상은 NASA의 Eileen Collins 공개 사진을 2초 동영상으로 만든 것입니다. <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut">사진 출처와 공개 이용 정보</a></p>
 <p>모델은 <a href="https://huggingface.co/webml/yolov8n">YOLOv8n ONNX</a>에서 불러오며, 영상과 모델의 계산은 브라우저에서 수행됩니다. <a href="https://onnxruntime.ai/docs/get-started/with-javascript/web.html">ONNX Runtime Web</a></p><section id="browser-lab" class="browser-lab" data-lab="ffmpeg">
       <h2>브라우저 실습</h2>
       <p>예제 영상이나 내 동영상에서 프레임을 추출합니다. 시작 시간과 초당 추출 수를 바꿔 보세요. 첫 실행에는 실행 환경을 내려받습니다.</p>
@@ -61,18 +61,27 @@ ffprobe -v error -select_streams v:0 -show_packets \
       <details><summary>실행 로그</summary><pre id="lab-log" tabindex="0"></pre></details>
 <section id="yolo-lab" class="browser-lab">
           <h2>YOLOv8n 객체 검출</h2>
-          <p>내 동영상이나 예제에서 프레임을 추출한 뒤, 여기서 프레임을 골라 검출합니다. 첫 검출 시 모델과 실행 환경을 내려받습니다.</p>
+          <p>내 동영상이나 예제에서 프레임을 추출한 뒤, 한 장을 검출하거나 추출한 프레임 전체로 결과 영상을 만들 수 있습니다. 첫 검출 시 모델과 실행 환경을 내려받습니다.</p>
           <div class="lab-options">
             <label>추출한 프레임<select id="detect-frame" disabled></select></label>
             <label>최소 신뢰도<select id="detect-confidence"><option value="0.15">15%</option><option value="0.25" selected>25%</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="0.9">90%</option></select></label>
           </div>
-          <div class="actions"><button type="button" class="button primary" id="detect-run" disabled>객체 검출</button></div>
+          <div class="actions">
+            <button type="button" class="button primary" id="detect-all" disabled>전체 프레임 검출 · 영상 만들기</button>
+            <button type="button" class="button" id="detect-run" disabled>객체 검출</button>
+            <button type="button" class="button" id="detect-stop" disabled>중지</button>
+          </div>
           <p id="detect-status" role="status">먼저 FFmpeg로 프레임을 추출하세요.</p>
           <canvas id="detect-canvas" aria-label="검출 박스가 그려진 영상 프레임" hidden></canvas>
           <ul id="detect-results"></ul>
+          <div id="detect-video-output" hidden>
+            <video class="lab-video detect-video" controls preload="metadata" aria-label="검출 박스와 신뢰도를 표시한 결과 영상"></video>
+            <p><a class="button" download="yolo-result.mp4">결과 영상 다운로드</a></p>
+            <p>추출한 프레임을 추출 FPS로 재생하는 무음 MP4 영상입니다.</p>
+          </div>
         </section>
     </section>
-    <script type="module" src="../../web/labs/ui.js?v=3"></script></article><nav class="sequence" aria-label="챕터 이동"><a class="button" href="02-decode.html">다음 → · 패킷을 프레임으로 디코딩하기</a></nav></main>
+    <script type="module" src="../../web/labs/ui.js?v=4"></script></article><nav class="sequence" aria-label="챕터 이동"><a class="button" href="02-decode.html">다음 → · 패킷을 프레임으로 디코딩하기</a></nav></main>
 <footer class="wrap">영상처리·YOLO와 FFmpeg 소스 분석</footer>
 </body>
 </html>

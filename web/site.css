@@ -109,3 +109,5 @@ footer { padding: 1rem 0 2rem; color: var(--muted); font-size: .85rem; }
 .lab-file p, #lab-preview-status { color: var(--muted); font-size: .9rem; }
 #lab-preview-status:empty { display: none; }
 .lab-options input { display: block; width: 8rem; padding: .3rem .55rem; margin-top: .25rem; font: inherit; }
+
+.lab-video.detect-video { width: min(100%, 640px); }

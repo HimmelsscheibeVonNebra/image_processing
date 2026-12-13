@@ -79,24 +79,55 @@ function decode(output, geometry, image, confidence) {
   return kept;
 }
 
-self.onmessage = async ({ data: { png, confidence } }) => {
-  let image;
+async function detect(image, confidence) {
+  const geometry = preprocess(image);
+  const tensor = new runtime.Tensor("float32", geometry.chw, [1, 3, SIZE, SIZE]);
+  let outputs;
+  try {
+    outputs = await session.run({ [session.inputNames[0]]: tensor });
+    return decode(outputs[session.outputNames[0]], geometry, image, confidence);
+  } finally {
+    if (outputs) for (const output of Object.values(outputs)) output.dispose();
+    tensor.dispose();
+  }
+}
+
+function imageFrom(png) {
+  return createImageBitmap(new Blob([png], { type: "image/png" }));
+}
+
+async function renderBatch(frames, confidence) {
+  const detections = [];
+  let framesWithDetections = 0;
+  for (const [index, png] of frames.entries()) {
+    self.postMessage({ status: `전체 프레임 검출 중 · ${index + 1}/${frames.length}` });
+    const image = await imageFrom(png);
+    try {
+      const boxes = await detect(image, confidence);
+      if (boxes.length) framesWithDetections++;
+      detections.push(boxes);
+    } finally {
+      image.close();
+    }
+  }
+  self.postMessage({ batch: detections, framesWithDetections });
+}
+
+self.onmessage = async ({ data: { png, frames, confidence } }) => {
   try {
     await ready();
+    if (frames) {
+      await renderBatch(frames, confidence);
+      return;
+    }
     self.postMessage({ status: "선택한 프레임에서 객체를 검출하는 중…" });
-    image = await createImageBitmap(new Blob([png], { type: "image/png" }));
-    const geometry = preprocess(image);
-    const tensor = new runtime.Tensor("float32", geometry.chw, [1, 3, SIZE, SIZE]);
-    const outputs = await session.run({ [session.inputNames[0]]: tensor });
+    const image = await imageFrom(png);
     try {
-      self.postMessage({ detections: decode(outputs[session.outputNames[0]], geometry, image, confidence) });
+      self.postMessage({ detections: await detect(image, confidence) });
     } finally {
-      for (const output of Object.values(outputs)) output.dispose();
-      tensor.dispose();
+      image.close();
     }
   } catch (error) {
     self.postMessage({ error: String(error) });
-  } finally {
-    image?.close();
   }
 };

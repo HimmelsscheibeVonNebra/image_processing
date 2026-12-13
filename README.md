@@ -11,7 +11,7 @@
 | [영상처리·YOLO](chapters/foundations/README.md) | [픽셀, 색 공간과 표본화](chapters/foundations/01-pixels.md)에서 합성 영상을 읽습니다. 필터, 기하 변환, 주파수 영역, IoU·NMS를 익힌 뒤 [YOLO 버전별 분석](chapters/yolo/README.md)으로 넘어갑니다. | Python 변수·함수·반복문, 리스트 인덱싱, 터미널에서 스크립트 실행 |
 | [FFmpeg 소스 분석](chapters/ffmpeg/README.md) | [컨테이너, 코덱과 시간](chapters/ffmpeg/01-container.md)에서 `ffprobe`로 패킷을 확인한 뒤 디코딩 C 예제와 필터·출력 경로를 따라갑니다. | 셸 명령과 파일 경로. 소스 분석과 C 예제에는 포인터·구조체, 컴파일·링크 기초 |
 
-브라우저에서 [FFmpeg 프레임 → YOLO 객체 검출](https://himmelsscheibevonnebra.github.io/image_processing/chapters/ffmpeg/01-container.html?sample=objects#browser-lab)도 실습할 수 있습니다. 예제나 내 동영상(최대 64 MiB)을 선택하고 시작 시간을 지정합니다. 추출 프레임을 고른 뒤 신뢰도 기준에 따라 달라지는 박스와 클래스 점수를 비교합니다.
+브라우저에서 [FFmpeg 프레임 → YOLO 객체 검출](https://himmelsscheibevonnebra.github.io/image_processing/chapters/ffmpeg/01-container.html?sample=objects#browser-lab)도 실습할 수 있습니다. 예제나 내 동영상(최대 64 MiB)을 선택하고 시작 시간을 지정합니다. 추출 프레임을 고른 뒤 신뢰도 기준에 따라 달라지는 박스와 클래스 점수를 비교합니다. **전체 프레임 검출 · 영상 만들기**를 누르면 박스와 신뢰도를 합성한 무음 MP4을 재생하거나 내려받을 수 있습니다.
 
 ## 영상처리·YOLO 첫 실습
 

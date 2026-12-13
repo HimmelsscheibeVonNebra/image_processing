@@ -1,4 +1,4 @@
-import { setupDetector } from "./yolo-ui.js";
+import { setupDetector } from "./yolo-ui.js?v=4";
 import { frameArguments, localVideoError, LOCAL_VIDEO_NAME } from "./video-input.js";
 
 const panel = document.querySelector("[data-lab]");
@@ -12,7 +12,7 @@ const useExample = panel.querySelector("#lab-use-example");
 const start = panel.querySelector("#lab-start");
 const previewStatus = panel.querySelector("#lab-preview-status");
 const detector = panel.querySelector("#yolo-lab");
-const setFrames = detector ? setupDetector(detector) : null;
+const setFrames = detector ? setupDetector(detector, encodeVideo) : null;
 const limit = panel.querySelector("#lab-limit");
 const command = panel.querySelector("#lab-command");
 const run = panel.querySelector("#lab-run");
@@ -21,11 +21,13 @@ const reset = panel.querySelector("#lab-reset");
 const status = panel.querySelector("#lab-status");
 const log = panel.querySelector("#lab-log");
 const gallery = panel.querySelector("#lab-gallery");
-const workerURL = new URL("worker.js?v=3", import.meta.url);
+const workerURL = new URL("worker.js?v=4", import.meta.url);
 let worker;
 let timer;
 let imageURLs = [];
 let previewURL;
+let extractionFPS;
+let videoRequest;
 
 function clearResults() {
   for (const url of imageURLs) URL.revokeObjectURL(url);
@@ -78,10 +80,47 @@ function showImages(images) {
   }
 }
 
+function encodeVideo(frames, rate, width, height, signal) {
+  return new Promise((resolve, reject) => {
+    const abort = () => {
+      worker?.terminate();
+      worker = undefined;
+      videoRequest = undefined;
+      reject(signal.reason);
+    };
+    const settle = (callback, value) => {
+      signal.removeEventListener("abort", abort);
+      videoRequest = undefined;
+      callback(value);
+    };
+    if (signal.aborted) {
+      reject(signal.reason);
+      return;
+    }
+    worker ??= startWorker();
+    videoRequest = { resolve: bytes => settle(resolve, bytes), reject: error => settle(reject, error) };
+    signal.addEventListener("abort", abort, { once: true });
+    try {
+      worker.postMessage({ kind: "encode", frames, fps: rate, width, height }, frames);
+    } catch (error) {
+      videoRequest.reject(error);
+    }
+  });
+}
+
 function startWorker() {
   const engine = new Worker(workerURL);
   engine.onmessage = ({ data: { type, value } }) => {
     if (engine !== worker) return;
+    if (type === "video") {
+      videoRequest?.resolve(value);
+      return;
+    }
+    if (videoRequest) {
+      if (type === "log") log.textContent = (log.textContent + value + "\n").slice(-18000);
+      if (type === "error") videoRequest.reject(new Error(value));
+      return;
+    }
     if (type === "status") status.textContent = value;
     if (type === "log") log.textContent = (log.textContent + value + "\n").slice(-18000);
     if (type === "error") {
@@ -90,12 +129,17 @@ function startWorker() {
     }
     if (type === "done") {
       showImages(value);
-      setFrames?.(value);
+      setFrames?.(value, extractionFPS);
       finish(value.length ? `완료 · PNG ${value.length}개`
         : "추출된 프레임이 없습니다. 시작 시간을 앞당기거나 초당 추출 수를 바꿔 보세요.");
     }
   };
-  engine.onerror = () => finish("실행 환경을 열지 못했습니다. HTTP로 페이지를 열고 다시 시도하세요.", true);
+  engine.onerror = () => {
+    if (engine !== worker) return;
+    const text = "실행 환경을 열지 못했습니다. HTTP로 페이지를 열고 다시 시도하세요.";
+    if (videoRequest) videoRequest.reject(new Error(text));
+    else finish(text, true);
+  };
   return engine;
 }
 
@@ -165,6 +209,7 @@ run.addEventListener("click", () => {
     const input = editor
       ? { kind, code: editor.value }
       : settings();
+    extractionFPS = input.fps;
     worker.postMessage(input);
     timer = setTimeout(() => finish("실행 시간이 초과됐습니다. 다시 시도하세요.", true), 120000);
   } catch (error) {
