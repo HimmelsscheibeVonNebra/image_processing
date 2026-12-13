@@ -75,3 +75,29 @@ footer { padding: 1rem 0 2rem; color: var(--muted); font-size: .85rem; }
   .wrap { width: calc(100% - 2rem); }
   .top .wrap { align-items: flex-start; flex-direction: column; gap: .25rem; }
 }
+
+.browser-lab { border-top: 1px solid var(--line); margin-top: 1.6rem; }
+.browser-lab label { display: block; font-weight: 650; }
+.browser-lab textarea {
+  display: block; width: 100%; min-height: 10rem; resize: vertical; margin-top: .45rem;
+  border: 1px solid var(--line); border-radius: 8px; background: #f6f9fc;
+  color: var(--ink); padding: .85rem;
+  font: .86rem/1.5 ui-monospace, Consolas, monospace;
+}
+.browser-lab button { font: inherit; font-weight: 680; cursor: pointer; }
+.browser-lab button:disabled { cursor: default; opacity: .55; }
+.browser-lab button:focus-visible, .browser-lab textarea:focus-visible, .browser-lab select:focus-visible {
+  outline: 3px solid #bb6900; outline-offset: 3px;
+}
+.lab-options { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; margin-top: .75rem; }
+.lab-options select { display: block; color: var(--ink); font: inherit; padding: .3rem .65rem; margin-top: .25rem; }
+.lab-video { display: block; width: min(100%, 300px); }
+.lab-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); gap: .8rem; }
+.lab-gallery figure { margin: 0 0 .75rem; min-width: 0; }
+.lab-gallery img { display: block; width: 100%; max-width: 320px; border: 1px solid var(--line); image-rendering: pixelated; }
+.lab-gallery figcaption { font-size: .82rem; }
+#lab-log { max-height: 18rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lesson > p > img {
+  display: block; max-width: 100%; height: auto; border: 1px solid var(--line);
+  border-radius: 8px; margin-block: 1rem;
+}

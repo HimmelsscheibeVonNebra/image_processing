@@ -18,6 +18,9 @@
   </div>
 </header>
 <main class="wrap"><nav class="breadcrumb" aria-label="현재 위치"><a href="../../index.html">목차</a> / <a href="index.html">YOLO 버전별 목차</a></nav><article class="lesson"><h1>YOLOv3 · 세 스케일의 검출</h1>
+<p><img alt="416 입력을 세 격자 해상도에서 검출하는 흐름" src="../../web/figures/03-yolov3.png" /></p>
+<h2>핵심 이론</h2>
+<p>Stride가 8인 경로에서 16픽셀 물체는 특징 맵에서 약 두 칸 너비이고, stride 32에서는 반 칸에 해당합니다. 해상도가 큰 특징 맵은 위치를 더 세밀하게 구분하는 데 도움이 되지만 처리할 위치 수도 늘어납니다.</p>
 <h2>학습 목표</h2>
 <p>Darknet-53과 여러 해상도의 특징을 사용한다. 입력이 416×416이면 stride 8·16·32의 격자는 각각 52·26·13칸이다.</p>
 <h2>실습</h2>

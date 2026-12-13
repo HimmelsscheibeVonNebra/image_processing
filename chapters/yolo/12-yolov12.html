@@ -18,6 +18,9 @@
   </div>
 </header>
 <main class="wrap"><nav class="breadcrumb" aria-label="현재 위치"><a href="../../index.html">목차</a> / <a href="index.html">YOLO 버전별 목차</a></nav><article class="lesson"><h1>YOLOv12 · 어텐션 중심 실시간 검출</h1>
+<p><img alt="특징 토큰을 영역으로 나눠 어텐션을 계산하는 과정" src="../../web/figures/12-yolov12.png" /></p>
+<h2>핵심 이론</h2>
+<p>토큰이 64개이면 전체 쌍을 계산하는 점수 행렬은 4,096개 원소를 갖습니다. 16개씩 네 영역으로 쪼개 영역 내부만 계산하는 단순 모델에서는 1,024개입니다. 이 계산은 어텐션 점수의 비교이며 전체 네트워크 연산량과는 구분합니다.</p>
 <h2>학습 목표</h2>
 <p>Area Attention은 특징을 영역 단위로 나눠 어텐션을 계산한다. 영역 크기는 상호작용 범위와 계산량에 영향을 준다.</p>
 <h2>실습</h2>

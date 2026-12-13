@@ -1,0 +1,70 @@
+const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+const FFMPEG = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/";
+const output = "/lesson-output";
+let python;
+let ffmpeg;
+
+const message = (type, value) => self.postMessage({ type, value });
+
+async function runPython(code) {
+  if (!python) {
+    message("status", "Python과 영상처리 패키지를 불러오는 중…");
+    importScripts(PYODIDE + "pyodide.js");
+    const runtime = await loadPyodide({ indexURL: PYODIDE });
+    await runtime.loadPackage(["numpy", "pillow"]);
+    runtime.FS.mkdir(output);
+    python = runtime;
+  }
+  python.setStdout({ batched: line => message("log", line) });
+  python.setStderr({ batched: line => message("log", line) });
+  for (const name of python.FS.readdir(output)) {
+    if (/\.png$/i.test(name)) python.FS.unlink(output + "/" + name);
+  }
+  message("status", "Python 실행 중…");
+  const globals = python.toPy({});
+  try {
+    python.runPython(code, { globals, filename: "exercise.py" });
+    return python.FS.readdir(output).filter(name => /\.png$/i.test(name)).sort()
+      .map(name => ({ name, bytes: python.FS.readFile(output + "/" + name) }));
+  } finally {
+    globals.destroy();
+  }
+}
+
+async function extractFrames({ fps, limit }) {
+  if (!ffmpeg) {
+    message("status", "FFmpeg 엔진을 불러오는 중…");
+    const script = FFMPEG + "ffmpeg-core.js";
+    importScripts(script);
+    const runtime = await createFFmpegCore({
+      mainScriptUrlOrBlob: script + "#" + btoa(JSON.stringify({ wasmURL: FFMPEG + "ffmpeg-core.wasm" })),
+    });
+    const response = await fetch("sample.webm");
+    if (!response.ok) throw new Error("예제 영상을 불러오지 못했습니다.");
+    runtime.FS.writeFile("/sample.webm", new Uint8Array(await response.arrayBuffer()));
+    runtime.setLogger(({ message: line }) => message("log", line));
+    ffmpeg = runtime;
+  }
+  message("status", "프레임 추출 중…");
+  try {
+    ffmpeg.exec("-hide_banner", "-i", "/sample.webm", "-vf", `fps=${fps}`,
+      "-frames:v", String(limit), "-threads", "1", "/frame-%02d.png");
+    if (ffmpeg.ret !== 0) throw new Error(`FFmpeg 종료 코드: ${ffmpeg.ret}`);
+    return ffmpeg.FS.readdir("/").filter(name => /^frame-\d+\.png$/.test(name)).sort()
+      .map(name => ({ name, bytes: ffmpeg.FS.readFile("/" + name) }));
+  } finally {
+    ffmpeg.reset();
+    for (const name of ffmpeg.FS.readdir("/")) {
+      if (/^frame-\d+\.png$/.test(name)) ffmpeg.FS.unlink("/" + name);
+    }
+  }
+}
+
+self.onmessage = async ({ data }) => {
+  try {
+    const images = data.kind === "python" ? await runPython(data.code) : await extractFrames(data);
+    self.postMessage({ type: "done", value: images }, images.map(({ bytes }) => bytes.buffer));
+  } catch (error) {
+    message("error", String(error));
+  }
+};

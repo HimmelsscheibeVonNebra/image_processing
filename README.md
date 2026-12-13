@@ -4,6 +4,8 @@
 
 [웹 목차 열기](index.html) · [종합 과제](project.md)
 
+웹에서 [픽셀과 색](https://himmelsscheibevonnebra.github.io/image_processing/chapters/foundations/01-pixels.html#browser-lab), [필터](https://himmelsscheibevonnebra.github.io/image_processing/chapters/foundations/02-filtering.html#browser-lab), [주파수](https://himmelsscheibevonnebra.github.io/image_processing/chapters/foundations/05-frequency.html#browser-lab), [FFmpeg 프레임 추출](https://himmelsscheibevonnebra.github.io/image_processing/chapters/ffmpeg/01-container.html#browser-lab)을 실행할 수 있습니다. 첫 실행에는 Pyodide 또는 FFmpeg WebAssembly를 CDN에서 내려받으며, 입력과 계산은 브라우저 안에서 처리됩니다.
+
 | 트랙 | 시작점 | 선수 지식 |
 |---|---|---|
 | [영상처리·YOLO](chapters/foundations/README.md) | [픽셀, 색 공간과 표본화](chapters/foundations/01-pixels.md)에서 합성 영상을 읽습니다. 필터, 기하 변환, 주파수 영역, IoU·NMS를 익힌 뒤 [YOLO 버전별 분석](chapters/yolo/README.md)으로 넘어갑니다. | Python 변수·함수·반복문, 리스트 인덱싱, 터미널에서 스크립트 실행 |
@@ -38,3 +40,5 @@ python -m http.server 8000
 ```
 
 브라우저에서 [로컬 목차](http://localhost:8000/)를 엽니다. 챕터 Markdown을 수정한 뒤에는 `python -m pip install -r requirements-web.txt`와 `python scripts/build_site.py`로 웹페이지를 다시 생성합니다.
+
+챕터의 개념 그림은 `python scripts/build_figures.py`로 다시 생성합니다. 그림 생성에는 NumPy, Pillow와 DejaVu Sans 글꼴이 필요합니다.

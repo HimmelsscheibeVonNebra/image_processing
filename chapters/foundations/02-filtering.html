@@ -18,9 +18,43 @@
   </div>
 </header>
 <main class="wrap"><nav class="breadcrumb" aria-label="현재 위치"><a href="../../index.html">목차</a> / <a href="index.html">영상처리·YOLO</a></nav><article class="lesson"><h1>공간 필터와 에지</h1>
+<p><img alt="잡음 입력, 가우시안 블러, 블러 후 에지 응답" src="../../web/figures/02-filtering.png" /></p>
+<h2>핵심 이론</h2>
+<p><code>K</code>가 3×3 커널이라면 출력 한 점은 주변 아홉 값과 커널 계수를 곱해 더한 값입니다. 합이 1인 평활화 커널은 일정한 밝기를 보존합니다. Sobel처럼 계수 합이 0인 미분 커널은 일정한 영역에서 응답이 0이고, 밝기가 급히 변하는 경계에서는 큰 응답을 냅니다.</p>
 <p>커널을 이미지 위로 이동하면서 주변 픽셀을 가중합합니다. 대칭인 가우시안 커널은 고주파 성분을 줄여 잡음과 세부 경계를 함께 약하게 만듭니다. Sobel은 수평·수직 밝기 변화량을 구합니다. 이미지를 패딩하는 방법은 가장자리 결과에 영향을 줍니다.</p>
 <p><code>examples/image_lab.py</code>의 잡음 영상, 블러, Sobel 결과를 비교합니다. 블러 반경을 0, 1, 3으로 바꾸고 평탄한 영역의 거짓 에지와 실제 물체 경계가 어떻게 변하는지 관찰합니다.</p>
-<p><strong>연습.</strong> 패딩을 <code>edge</code>에서 <code>constant</code>로 바꾸고 영상 바깥 테두리에 생긴 응답을 설명합니다.</p></article><nav class="sequence" aria-label="챕터 이동"><a class="button" href="01-pixels.html">← 이전 · 픽셀, 색 공간과 표본화</a><a class="button" href="03-geometry.html">다음 → · 기하 변환과 분할</a></nav></main>
+<p><strong>연습.</strong> 패딩을 <code>edge</code>에서 <code>constant</code>로 바꾸고 영상 바깥 테두리에 생긴 응답을 설명합니다.</p><section id="browser-lab" class="browser-lab" data-lab="python">
+      <h2>브라우저 실습</h2>
+      <p>블러 반경을 바꾸고 잡음과 에지의 변화를 비교해 보세요. 첫 실행에는 실행 환경을 내려받습니다.</p>
+      <label for="lab-code">Python 코드</label>
+          <textarea id="lab-code" rows="13" spellcheck="false" autocomplete="off">from pathlib import Path
+import numpy as np
+from PIL import Image, ImageFilter
+
+pixels = np.full((96, 160), 36, dtype=float)
+pixels[20:75, 45:115] = 185
+pixels += np.random.default_rng(42).normal(0, 18, pixels.shape)
+noisy = Image.fromarray(pixels.clip(0, 255).astype(np.uint8))
+
+radius = 1.5
+blurred = noisy.filter(ImageFilter.GaussianBlur(radius=radius))
+edges = blurred.filter(ImageFilter.FIND_EDGES)
+out = Path(&quot;/lesson-output&quot;)
+noisy.save(out / &quot;01-noisy.png&quot;)
+blurred.save(out / &quot;02-blurred.png&quot;)
+edges.save(out / &quot;03-edges.png&quot;)
+print(&quot;가우시안 블러 반경:&quot;, radius)
+</textarea>
+      <div class="actions">
+        <button class="button primary" type="button" id="lab-run">실행</button>
+        <button class="button" type="button" id="lab-stop" disabled>중지</button>
+<button class="button" type="button" id="lab-reset">원래 코드</button>
+      </div>
+      <p id="lab-status" role="status">실행을 누르면 결과가 표시됩니다.</p>
+      <div id="lab-gallery" class="lab-gallery"></div>
+      <details><summary>실행 로그</summary><pre id="lab-log" tabindex="0"></pre></details>
+    </section>
+    <script type="module" src="../../web/labs/ui.js"></script></article><nav class="sequence" aria-label="챕터 이동"><a class="button" href="01-pixels.html">← 이전 · 픽셀, 색 공간과 표본화</a><a class="button" href="03-geometry.html">다음 → · 기하 변환과 분할</a></nav></main>
 <footer class="wrap">영상처리·YOLO와 FFmpeg 소스 분석</footer>
 </body>
 </html>

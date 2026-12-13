@@ -14,6 +14,13 @@ FFMPEG = ROOT / "chapters/ffmpeg"
 IMAGE_START = "chapters/foundations/index.html"
 VIDEO_START = "chapters/ffmpeg/index.html"
 PROJECT = "project.html"
+LABS = {
+    FOUNDATIONS / "01-pixels.md": ("pixels.py", "RGB와 회색조를 비교합니다. 도형의 채널 값을 바꾼 뒤 다시 실행해 보세요."),
+    FOUNDATIONS / "02-filtering.md": ("filter.py", "블러 반경을 바꾸고 잡음과 에지의 변화를 비교해 보세요."),
+    FOUNDATIONS / "05-frequency.md": ("frequency.py", "통과 반경을 8, 16, 32로 바꿔 줄무늬와 물체 경계를 비교해 보세요."),
+    FFMPEG / "01-container.md": ("", "2초 분량의 합성 영상에서 프레임을 추출합니다. 초당 프레임 수나 최대 프레임 수를 바꿔 보세요."),
+}
+
 
 
 def page_for(source):
@@ -87,7 +94,8 @@ def home():
     <h1 id="title">영상처리 실습</h1>
     <p class="lead">픽셀을 처리하고 YOLO로 물체를 검출합니다. FFmpeg 소스를 따라가며 동영상이 프레임으로 바뀌는 과정도 살펴봅니다.</p>
     <div class="actions">
-      <a class="button primary" href="#tracks">트랙 고르기</a>
+      <a class="button primary" href="chapters/foundations/01-pixels.html#browser-lab">영상처리 실습 시작</a>
+      <a class="button" href="chapters/ffmpeg/01-container.html#browser-lab">프레임 추출 실습</a>
       <a class="button" href="{PROJECT}">종합 과제</a>
     </div>
   </div>
@@ -127,6 +135,41 @@ Saved five images in out/image
 </main>"""
 
 
+def browser_lab(source, prefix):
+    if source not in LABS:
+        return ""
+    filename, prompt = LABS[source]
+    if filename:
+        code = escape((ROOT / "web/labs" / filename).read_text(encoding="utf-8"))
+        kind = "python"
+        controls = f"""<label for="lab-code">Python 코드</label>
+          <textarea id="lab-code" rows="13" spellcheck="false" autocomplete="off">{code}</textarea>"""
+        reset = '<button class="button" type="button" id="lab-reset">원래 코드</button>'
+    else:
+        kind = "ffmpeg"
+        reset = ""
+        controls = f"""<video class="lab-video" controls preload="metadata" src="{prefix}web/labs/sample.webm"></video>
+          <div class="lab-options">
+            <label>초당 추출 수<select id="lab-fps"><option>1</option><option selected>2</option><option>5</option><option>10</option></select></label>
+            <label>최대 프레임 수<select id="lab-limit"><option>1</option><option selected>4</option><option>8</option><option>12</option></select></label>
+          </div>
+          <pre><code id="lab-command">ffmpeg -i sample.webm -vf "fps=2" -frames:v 4 frame-%02d.png</code></pre>"""
+    return f"""<section id="browser-lab" class="browser-lab" data-lab="{kind}">
+      <h2>브라우저 실습</h2>
+      <p>{prompt} 첫 실행에는 실행 환경을 내려받습니다.</p>
+      {controls}
+      <div class="actions">
+        <button class="button primary" type="button" id="lab-run">실행</button>
+        <button class="button" type="button" id="lab-stop" disabled>중지</button>
+{reset}
+      </div>
+      <p id="lab-status" role="status">실행을 누르면 결과가 표시됩니다.</p>
+      <div id="lab-gallery" class="lab-gallery"></div>
+      <details><summary>실행 로그</summary><pre id="lab-log" tabindex="0"></pre></details>
+    </section>
+    <script type="module" src="{prefix}web/labs/ui.js"></script>"""
+
+
 def render(source, *, chapters=(), sequence=(), track=""):
     output = page_for(source)
     relative = output.relative_to(ROOT)
@@ -136,6 +179,7 @@ def render(source, *, chapters=(), sequence=(), track=""):
     content = parser.convert(source.read_text(encoding="utf-8"))
     if chapters:
         content += "<h2>챕터</h2>" + chapter_list(chapters)
+    lab = browser_lab(source, prefix)
     nav = []
     if sequence:
         position = sequence.index(source)
@@ -147,7 +191,7 @@ def render(source, *, chapters=(), sequence=(), track=""):
     if track and source.name != "README.md":
         breadcrumb += f' / <a href="index.html">{escape(track)}</a>'
     previous_next = f'<nav class="sequence" aria-label="챕터 이동">{"".join(nav)}</nav>'
-    body = f'<main class="wrap"><nav class="breadcrumb" aria-label="현재 위치">{breadcrumb}</nav><article class="lesson">{content}</article>{previous_next}</main>'
+    body = f'<main class="wrap"><nav class="breadcrumb" aria-label="현재 위치">{breadcrumb}</nav><article class="lesson">{content}{lab}</article>{previous_next}</main>'
     write(output, layout(title_of(source), body, prefix))
 
 

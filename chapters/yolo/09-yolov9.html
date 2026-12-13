@@ -18,6 +18,9 @@
   </div>
 </header>
 <main class="wrap"><nav class="breadcrumb" aria-label="현재 위치"><a href="../../index.html">목차</a> / <a href="index.html">YOLO 버전별 목차</a></nav><article class="lesson"><h1>YOLOv9 · PGI와 GELAN</h1>
+<p><img alt="특징 집계와 학습용 PGI, 추론 경로의 관계" src="../../web/figures/09-yolov9.png" /></p>
+<h2>핵심 이론</h2>
+<p>보조적인 기울기 경로를 추가하는 실험과 집계 구조를 교체하는 실험은 영향이 섞일 수 있습니다. 구조, 학습 스케줄, 입력 크기를 고정한 뒤 PGI를 추가했을 때의 차이를 먼저 비교하는 식으로 절제 실험을 읽습니다.</p>
 <h2>학습 목표</h2>
 <p>PGI는 학습의 기울기 전달을 다루고, GELAN은 특징을 집계하는 네트워크 설계다.</p>
 <h2>실습</h2>

@@ -18,6 +18,9 @@
   </div>
 </header>
 <main class="wrap"><nav class="breadcrumb" aria-label="현재 위치"><a href="../../index.html">목차</a> / <a href="index.html">YOLO 버전별 목차</a></nav><article class="lesson"><h1>YOLO26 · 종단 간 추론과 배포</h1>
+<p><img alt="입력 텐서에서 종단 간 예측을 거쳐 검출 결과가 나오는 경로" src="../../web/figures/14-yolo26.png" /></p>
+<h2>핵심 이론</h2>
+<p>내보낸 모델을 비교할 때는 resize·letterbox 방식과 좌표 복원, 후처리 포함 여부를 먼저 맞춥니다. 배포 지연은 추론만 잰 값과 전처리부터 최종 박스가 나올 때까지 잰 값의 차이를 함께 기록합니다.</p>
 <h2>학습 목표</h2>
 <p>Ultralytics 계열의 종단 간 추론과 경량 검출 헤드를 살펴본다. 내보내기 결과는 백엔드와 실행 모드에 따라 검증한다.</p>
 <h2>실습</h2>

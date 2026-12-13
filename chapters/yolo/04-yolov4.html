@@ -18,6 +18,9 @@
   </div>
 </header>
 <main class="wrap"><nav class="breadcrumb" aria-label="현재 위치"><a href="../../index.html">목차</a> / <a href="index.html">YOLO 버전별 목차</a></nav><article class="lesson"><h1>YOLOv4 · CSPDarknet53과 학습 기법</h1>
+<p><img alt="CSPDarknet53에서 SPP와 PAN을 거쳐 검출 헤드로 이어지는 구조" src="../../web/figures/04-yolov4.png" /></p>
+<h2>핵심 이론</h2>
+<p>SPP는 서로 다른 풀링 범위에서 얻은 응답을 묶어 문맥을 넓히고, PAN 방식의 특징 집계는 해상도가 다른 단계의 정보를 연결합니다. Mosaic처럼 학습 이미지에 적용하는 기법은 배포 그래프의 추론 연산과 별개로 비교합니다.</p>
 <h2>학습 목표</h2>
 <p>백본의 특징을 SPP와 PAN 계열 구성에서 결합한다. Mosaic은 학습 입력을 만드는 증강 기법이다.</p>
 <h2>실습</h2>

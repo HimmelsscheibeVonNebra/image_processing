@@ -18,6 +18,9 @@
   </div>
 </header>
 <main class="wrap"><nav class="breadcrumb" aria-label="현재 위치"><a href="../../index.html">목차</a> / <a href="index.html">YOLO 버전별 목차</a></nav><article class="lesson"><h1>YOLOv1 · 그리드 기반 단일 단계 검출</h1>
+<p><img alt="그리드에서 셀별 후보를 거쳐 박스와 점수를 얻는 흐름" src="../../web/figures/01-yolov1.png" /></p>
+<h2>핵심 이론</h2>
+<p>격자 한 셀은 물체 중심의 위치를 기준으로 책임을 맡습니다. 원 논문의 VOC 설정에서 셀마다 두 개의 박스와 클래스 점수 하나의 묶음을 출력해 전체 출력은 <code>7 × 7 × 30</code>입니다. 셀 하나에 여러 물체 중심이 들어갈 때 이 표현이 어떤 충돌을 만드는지 따져 봅니다.</p>
 <h2>학습 목표</h2>
 <p>물체 중심이 속한 셀이 박스를 예측한다. 한 셀에 중심이 몰리면 예측 슬롯과 클래스 표현이 병목이 될 수 있다.</p>
 <h2>실습</h2>
