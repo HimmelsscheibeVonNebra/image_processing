@@ -19,3 +19,9 @@
 앵커 프리 검출에서도 특징 맵의 위치 기준점이 쓰이는 이유는 무엇인가?
 
 [원 논문 또는 공식 구현](https://docs.ultralytics.com/models/yolov8/) · [검출 공통 실습](../foundations/04-detection.md)
+
+## 브라우저 실습 · FFmpeg 프레임에서 검출하기
+
+[YOLO 객체 검출 실습](../ffmpeg/01-container.md?sample=objects#browser-lab)에서 NASA 영상을 열고 FFmpeg로 프레임을 추출합니다. 프레임 하나를 선택한 뒤 **객체 검출**을 누르면 YOLOv8n이 예측한 COCO 클래스, 박스, 신뢰도를 확인할 수 있습니다. 신뢰도 기준을 25%에서 90%로 높이고 남은 검출의 수를 비교합니다.
+
+이 실습은 RGB 프레임을 종횡비를 유지한 640×640 입력으로 만들고, 모델 출력을 원래 프레임 좌표로 돌려놓습니다. 클래스별 NMS에는 IoU 0.45를 사용합니다. 신뢰도는 모델의 점수입니다.

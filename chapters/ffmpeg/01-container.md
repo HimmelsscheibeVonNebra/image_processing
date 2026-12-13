@@ -23,3 +23,9 @@ ffprobe -v error -select_streams v:0 -show_packets \
 출력에서 패킷 세 개를 골라 시각을 직접 환산합니다. 이어서 `ffmpeg -i out/ffmpeg/input.mkv -c copy out/ffmpeg/copy.mkv`를 실행하고 재인코딩 없이 패킷을 새 파일에 쓰는 경로를 그립니다.
 
 [FFmpeg 소스](https://github.com/FFmpeg/FFmpeg) · [ffprobe 문서](https://ffmpeg.org/ffprobe.html)
+
+## FFmpeg에서 YOLO로 연결하기
+
+아래 실습에서 **NASA 우주비행사**를 고른 다음 프레임을 추출합니다. 그 PNG를 선택해 YOLOv8n으로 검출할 수 있습니다. 예제 영상은 NASA의 Eileen Collins 공개 사진을 2초 동영상으로 만든 것입니다. [사진 출처와 공개 이용 정보](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut)
+
+모델은 [YOLOv8n ONNX](https://huggingface.co/webml/yolov8n)에서 불러오며, 영상과 모델의 계산은 브라우저에서 수행됩니다. [ONNX Runtime Web](https://onnxruntime.ai/docs/get-started/with-javascript/web.html)

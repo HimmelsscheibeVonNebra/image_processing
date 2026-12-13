@@ -96,7 +96,7 @@ def home():
     <div class="actions">
       <a class="button primary" href="chapters/foundations/01-pixels.html#browser-lab">영상처리 실습 시작</a>
       <a class="button" href="chapters/ffmpeg/01-container.html#browser-lab">프레임 추출 실습</a>
-      <a class="button" href="{PROJECT}">종합 과제</a>
+      <a class="button" href="chapters/ffmpeg/01-container.html?sample=objects#browser-lab">YOLO 객체 검출 실습</a>
     </div>
   </div>
   <div class="terminal">
@@ -139,6 +139,7 @@ def browser_lab(source, prefix):
     if source not in LABS:
         return ""
     filename, prompt = LABS[source]
+    detector = ""
     if filename:
         code = escape((ROOT / "web/labs" / filename).read_text(encoding="utf-8"))
         kind = "python"
@@ -150,10 +151,23 @@ def browser_lab(source, prefix):
         reset = ""
         controls = f"""<video class="lab-video" controls preload="metadata" src="{prefix}web/labs/sample.webm"></video>
           <div class="lab-options">
+            <label>예제 영상<select id="lab-sample"><option value="sample.webm">테스트 패턴</option><option value="objects.webm">NASA 우주비행사</option></select></label>
             <label>초당 추출 수<select id="lab-fps"><option>1</option><option selected>2</option><option>5</option><option>10</option></select></label>
             <label>최대 프레임 수<select id="lab-limit"><option>1</option><option selected>4</option><option>8</option><option>12</option></select></label>
           </div>
           <pre><code id="lab-command">ffmpeg -i sample.webm -vf "fps=2" -frames:v 4 frame-%02d.png</code></pre>"""
+        detector = """<section id="yolo-lab" class="browser-lab">
+          <h2>YOLOv8n 객체 검출</h2>
+          <p>객체가 있는 프레임을 보려면 NASA 영상을 선택하세요. 위에서 프레임을 추출한 뒤 여기서 검출합니다. 첫 검출 시 모델과 실행 환경을 내려받습니다.</p>
+          <div class="lab-options">
+            <label>추출한 프레임<select id="detect-frame" disabled></select></label>
+            <label>최소 신뢰도<select id="detect-confidence"><option value="0.15">15%</option><option value="0.25" selected>25%</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="0.9">90%</option></select></label>
+          </div>
+          <div class="actions"><button type="button" class="button primary" id="detect-run" disabled>객체 검출</button></div>
+          <p id="detect-status" role="status">먼저 FFmpeg로 프레임을 추출하세요.</p>
+          <canvas id="detect-canvas" aria-label="검출 박스가 그려진 영상 프레임" hidden></canvas>
+          <ul id="detect-results"></ul>
+        </section>"""
     return f"""<section id="browser-lab" class="browser-lab" data-lab="{kind}">
       <h2>브라우저 실습</h2>
       <p>{prompt} 첫 실행에는 실행 환경을 내려받습니다.</p>
@@ -166,6 +180,7 @@ def browser_lab(source, prefix):
       <p id="lab-status" role="status">실행을 누르면 결과가 표시됩니다.</p>
       <div id="lab-gallery" class="lab-gallery"></div>
       <details><summary>실행 로그</summary><pre id="lab-log" tabindex="0"></pre></details>
+{detector}
     </section>
     <script type="module" src="{prefix}web/labs/ui.js"></script>"""
 

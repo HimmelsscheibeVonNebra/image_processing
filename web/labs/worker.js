@@ -3,6 +3,7 @@ const FFMPEG = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/";
 const output = "/lesson-output";
 let python;
 let ffmpeg;
+const loadedVideos = new Set();
 
 const message = (type, value) => self.postMessage({ type, value });
 
@@ -31,7 +32,7 @@ async function runPython(code) {
   }
 }
 
-async function extractFrames({ fps, limit }) {
+async function extractFrames({ fps, limit, sample }) {
   if (!ffmpeg) {
     message("status", "FFmpeg 엔진을 불러오는 중…");
     const script = FFMPEG + "ffmpeg-core.js";
@@ -39,15 +40,19 @@ async function extractFrames({ fps, limit }) {
     const runtime = await createFFmpegCore({
       mainScriptUrlOrBlob: script + "#" + btoa(JSON.stringify({ wasmURL: FFMPEG + "ffmpeg-core.wasm" })),
     });
-    const response = await fetch("sample.webm");
-    if (!response.ok) throw new Error("예제 영상을 불러오지 못했습니다.");
-    runtime.FS.writeFile("/sample.webm", new Uint8Array(await response.arrayBuffer()));
     runtime.setLogger(({ message: line }) => message("log", line));
     ffmpeg = runtime;
   }
+  const filename = sample === "objects.webm" ? "objects.webm" : "sample.webm";
+  if (!loadedVideos.has(filename)) {
+    const response = await fetch(filename);
+    if (!response.ok) throw new Error("예제 영상을 불러오지 못했습니다.");
+    ffmpeg.FS.writeFile("/" + filename, new Uint8Array(await response.arrayBuffer()));
+    loadedVideos.add(filename);
+  }
   message("status", "프레임 추출 중…");
   try {
-    ffmpeg.exec("-hide_banner", "-i", "/sample.webm", "-vf", `fps=${fps}`,
+    ffmpeg.exec("-hide_banner", "-i", "/" + filename, "-vf", `fps=${fps}`,
       "-frames:v", String(limit), "-threads", "1", "/frame-%02d.png");
     if (ffmpeg.ret !== 0) throw new Error(`FFmpeg 종료 코드: ${ffmpeg.ret}`);
     return ffmpeg.FS.readdir("/").filter(name => /^frame-\d+\.png$/.test(name)).sort()

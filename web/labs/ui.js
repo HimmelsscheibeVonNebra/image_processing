@@ -1,7 +1,13 @@
+import { setupDetector } from "./yolo-ui.js";
+
 const panel = document.querySelector("[data-lab]");
 const kind = panel.dataset.lab;
 const editor = panel.querySelector("textarea");
 const fps = panel.querySelector("#lab-fps");
+const sample = panel.querySelector("#lab-sample");
+const video = panel.querySelector("video");
+const detector = panel.querySelector("#yolo-lab");
+const setFrames = detector ? setupDetector(detector) : null;
 const limit = panel.querySelector("#lab-limit");
 const command = panel.querySelector("#lab-command");
 const run = panel.querySelector("#lab-run");
@@ -19,12 +25,14 @@ function clearResults() {
   for (const url of imageURLs) URL.revokeObjectURL(url);
   imageURLs = [];
   gallery.replaceChildren();
+  setFrames?.([]);
   log.textContent = "";
 }
 
 function setRunning(running) {
   run.disabled = running;
   stop.disabled = !running;
+  if (sample) sample.disabled = running;
   if (reset) reset.disabled = running;
 }
 
@@ -69,6 +77,7 @@ function startWorker() {
     }
     if (type === "done") {
       showImages(value);
+      setFrames?.(value);
       finish(`완료 · PNG ${value.length}개`);
     }
   };
@@ -77,10 +86,19 @@ function startWorker() {
 }
 
 function updateCommand() {
-  command.textContent = `ffmpeg -i sample.webm -vf "fps=${fps.value}" -frames:v ${limit.value} frame-%02d.png`;
+  command.textContent = `ffmpeg -i ${sample.value} -vf "fps=${fps.value}" -frames:v ${limit.value} frame-%02d.png`;
 }
 
 if (fps) {
+  if (new URLSearchParams(location.search).get("sample") === "objects") sample.value = "objects.webm";
+  function updateSample() {
+    video.src = new URL(sample.value, workerURL);
+    clearResults();
+    status.textContent = "실행을 누르면 결과가 표시됩니다.";
+    updateCommand();
+  }
+  sample.addEventListener("change", updateSample);
+  updateSample();
   fps.addEventListener("change", updateCommand);
   limit.addEventListener("change", updateCommand);
   updateCommand();
@@ -100,7 +118,7 @@ run.addEventListener("click", () => {
     worker ??= startWorker();
     const input = editor
       ? { kind, code: editor.value }
-      : { kind, fps: Number(fps.value), limit: Number(limit.value) };
+      : { kind, fps: Number(fps.value), limit: Number(limit.value), sample: sample.value };
     worker.postMessage(input);
     timer = setTimeout(() => finish("실행 시간이 초과됐습니다. 다시 시도하세요.", true), 120000);
   } catch (error) {

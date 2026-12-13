@@ -101,3 +101,5 @@ footer { padding: 1rem 0 2rem; color: var(--muted); font-size: .85rem; }
   display: block; max-width: 100%; height: auto; border: 1px solid var(--line);
   border-radius: 8px; margin-block: 1rem;
 }
+
+#detect-canvas { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
