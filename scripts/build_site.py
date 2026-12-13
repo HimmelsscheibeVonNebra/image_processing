@@ -182,7 +182,7 @@ def browser_lab(source, prefix):
       <details><summary>실행 로그</summary><pre id="lab-log" tabindex="0"></pre></details>
 {detector}
     </section>
-    <script type="module" src="{prefix}web/labs/ui.js"></script>"""
+    <script type="module" src="{prefix}web/labs/ui.js?v=2"></script>"""
 
 
 def render(source, *, chapters=(), sequence=(), track=""):

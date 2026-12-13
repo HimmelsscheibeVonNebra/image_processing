@@ -16,7 +16,7 @@ const reset = panel.querySelector("#lab-reset");
 const status = panel.querySelector("#lab-status");
 const log = panel.querySelector("#lab-log");
 const gallery = panel.querySelector("#lab-gallery");
-const workerURL = new URL("worker.js", import.meta.url);
+const workerURL = new URL("worker.js?v=2", import.meta.url);
 let worker;
 let timer;
 let imageURLs = [];
