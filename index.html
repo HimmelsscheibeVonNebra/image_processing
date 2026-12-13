@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>두 트랙 · 영상처리 실습</title>
+  <link rel="stylesheet" href="web/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true">&gt;_</span>영상처리 실습</a>
+    <nav aria-label="학습 경로">
+      <a href="chapters/foundations/index.html">영상처리·YOLO</a>
+      <a href="chapters/ffmpeg/index.html">FFmpeg 소스 분석</a>
+      <a href="project.html">종합 과제</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<section class="hero" aria-labelledby="title">
+  <div>
+    <h1 id="title">영상처리 실습</h1>
+    <p class="lead">픽셀을 처리하고 YOLO로 물체를 검출합니다. FFmpeg 소스를 따라가며 동영상이 프레임으로 바뀌는 과정도 살펴봅니다.</p>
+    <div class="actions">
+      <a class="button primary" href="#tracks">트랙 고르기</a>
+      <a class="button" href="project.html">종합 과제</a>
+    </div>
+  </div>
+  <div class="terminal">
+    <div class="term-bar">저장소 루트에서 실행</div>
+    <pre><code><span class="prompt">$</span> python examples/image_lab.py
+Saved five images in out/image
+
+<span class="prompt">$</span> sh examples/ffmpeg_lab.sh
+80×60 · 5 fps · 10 frames</code></pre>
+  </div>
+</section>
+<div id="tracks" class="grid">
+  <section class="track">
+    <span class="tag">Python · NumPy</span>
+    <h2>영상처리·YOLO</h2>
+    <p>픽셀·색 공간, 필터·에지, 기하 변환, 주파수 영역, IoU·NMS를 익히고 YOLO를 버전별로 비교합니다.</p>
+    <dl><dt>시작점</dt><dd>픽셀, 색 공간과 표본화</dd>
+      <dt>선수 지식</dt><dd>Python 변수·함수·반복문, 리스트 인덱싱, 터미널 사용</dd></dl>
+    <div class="actions"><a class="button primary" href="chapters/foundations/index.html">영상처리 트랙 열기</a>
+      <a class="button" href="chapters/yolo/index.html">YOLO 버전별 목차</a></div>
+  </section>
+  <section class="track">
+    <span class="tag video">FFmpeg · C</span>
+    <h2>FFmpeg 소스 분석</h2>
+    <p>컨테이너와 타임스탬프를 읽고, 패킷이 디코더·필터·인코더를 거쳐 출력되는 경로를 추적합니다.</p>
+    <dl><dt>시작점</dt><dd>컨테이너, 코덱과 시간</dd>
+      <dt>선수 지식</dt><dd>셸 명령과 파일 경로. C 예제에는 포인터·구조체, 컴파일·링크 기초</dd></dl>
+    <div class="actions"><a class="button primary" href="chapters/ffmpeg/index.html">FFmpeg 트랙 열기</a></div>
+  </section>
+</div>
+<section class="project">
+  <h2>동영상 객체 검출 프로젝트</h2>
+  <p>FFmpeg로 추출한 동일 프레임에서 YOLO 두 버전의 정확도와 지연 시간을 비교합니다.</p>
+  <a href="project.html">과제 안내 →</a>
+</section>
+</main>
+<footer class="wrap">영상처리·YOLO와 FFmpeg 소스 분석</footer>
+</body>
+</html>

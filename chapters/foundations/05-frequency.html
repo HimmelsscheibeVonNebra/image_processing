@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>주파수 영역과 압축 · 영상처리 실습</title>
+  <link rel="stylesheet" href="../../web/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">&gt;_</span>영상처리 실습</a>
+    <nav aria-label="학습 경로">
+      <a href="../../chapters/foundations/index.html">영상처리·YOLO</a>
+      <a href="../../chapters/ffmpeg/index.html">FFmpeg 소스 분석</a>
+      <a href="../../project.html">종합 과제</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap"><nav class="breadcrumb" aria-label="현재 위치"><a href="../../index.html">목차</a> / <a href="index.html">영상처리·YOLO</a></nav><article class="lesson"><h1>주파수 영역과 압축</h1>
+<p>2차원 이산 푸리에 변환은 픽셀 배열을 수평·수직 주파수 성분으로 나타냅니다. 저주파는 완만한 밝기 변화, 고주파는 선명한 경계나 빠르게 바뀌는 잡음에 해당합니다. 이상적인 저역 통과 필터는 스펙트럼에 경계를 만들어 공간 영역에 링잉을 일으킬 수 있습니다. JPEG의 블록 기반 변환·양자화는 영상 전체에 적용한 FFT와 계산 단위가 다릅니다.</p>
+<h2>코드 읽기와 실습</h2>
+<p><code>python examples/image_lab.py</code>로 영상을 만든 뒤 아래 코드를 실행합니다. 반경을 8, 16, 32로 바꾸면서 세부 경계와 링잉을 관찰합니다.</p>
+<pre><code class="language-python">import numpy as np
+from PIL import Image
+
+gray = np.asarray(Image.open(&quot;out/image/gray.png&quot;), dtype=np.float32)
+height, width = gray.shape
+spectrum = np.fft.fftshift(np.fft.fft2(gray))
+yy, xx = np.ogrid[:height, :width]
+passband = (yy - height // 2) ** 2 + (xx - width // 2) ** 2 &lt;= 16 ** 2
+filtered = np.fft.ifft2(np.fft.ifftshift(spectrum * passband)).real
+Image.fromarray(np.rint(filtered).clip(0, 255).astype(np.uint8)).save(
+    &quot;out/image/lowpass.png&quot;
+)
+</code></pre>
+<p>같은 RGB 원본을 JPEG 품질 20과 90으로 저장한 뒤 파일 크기와 재로딩한 이미지의 평균 제곱 오차를 비교합니다. 오차는 부동소수점 배열에서 계산하고, 검출 입력에 압축을 적용하는 실험에서는 블록 경계가 작은 물체에 미치는 영향도 기록합니다.</p></article><nav class="sequence" aria-label="챕터 이동"><a class="button" href="03-geometry.html">← 이전 · 기하 변환과 분할</a><a class="button" href="04-detection.html">다음 → · 객체 검출과 평가</a></nav></main>
+<footer class="wrap">영상처리·YOLO와 FFmpeg 소스 분석</footer>
+</body>
+</html>

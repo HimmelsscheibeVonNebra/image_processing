@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YOLOv2 · 앵커와 다중 해상도 학습 · 영상처리 실습</title>
+  <link rel="stylesheet" href="../../web/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">&gt;_</span>영상처리 실습</a>
+    <nav aria-label="학습 경로">
+      <a href="../../chapters/foundations/index.html">영상처리·YOLO</a>
+      <a href="../../chapters/ffmpeg/index.html">FFmpeg 소스 분석</a>
+      <a href="../../project.html">종합 과제</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap"><nav class="breadcrumb" aria-label="현재 위치"><a href="../../index.html">목차</a> / <a href="index.html">YOLO 버전별 목차</a></nav><article class="lesson"><h1>YOLOv2 · 앵커와 다중 해상도 학습</h1>
+<h2>학습 목표</h2>
+<p>훈련 박스의 폭·높이 분포에서 대표 앵커 모양을 구한다. YOLO9000은 같은 논문에서 제시한 검출·분류 공동 학습 모델이다.</p>
+<h2>실습</h2>
+<p>가로형, 세로형, 정사각형 상자에 대해 중심을 맞춘 IoU로 적합한 앵커를 고른다. 계산 과정이나 실행 환경, 관찰 결과를 실습 기록에 남긴다.</p>
+<h2>확인 문제</h2>
+<p>박스 모양 분포가 달라지면 기존 앵커를 그대로 쓰는 것이 어떤 경우에 불리한가?</p>
+<p><a href="https://arxiv.org/abs/1612.08242">원 논문 또는 공식 구현</a> · <a href="../foundations/04-detection.html">검출 공통 실습</a></p></article><nav class="sequence" aria-label="챕터 이동"><a class="button" href="01-yolov1.html">← 이전 · YOLOv1 · 그리드 기반 단일 단계 검출</a><a class="button" href="03-yolov3.html">다음 → · YOLOv3 · 세 스케일의 검출</a></nav></main>
+<footer class="wrap">영상처리·YOLO와 FFmpeg 소스 분석</footer>
+</body>
+</html>

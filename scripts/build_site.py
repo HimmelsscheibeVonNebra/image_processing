@@ -1,0 +1,169 @@
+"""Render the Markdown course sources into a static site."""
+from html import escape
+from pathlib import Path
+from urllib.parse import urlsplit
+from xml.etree.ElementTree import Element
+
+import markdown
+from markdown.treeprocessors import Treeprocessor
+
+ROOT = Path(__file__).resolve().parents[1]
+FOUNDATIONS = ROOT / "chapters/foundations"
+YOLO = ROOT / "chapters/yolo"
+FFMPEG = ROOT / "chapters/ffmpeg"
+IMAGE_START = "chapters/foundations/index.html"
+VIDEO_START = "chapters/ffmpeg/index.html"
+PROJECT = "project.html"
+
+
+def page_for(source):
+    return source.with_name("index.html") if source.name == "README.md" else source.with_suffix(".html")
+
+
+class CourseLinks(Treeprocessor):
+    def run(self, root):
+        for link in root.iter("a"):
+            href = link.get("href", "")
+            url = urlsplit(href)
+            if not url.scheme and not url.netloc and url.path.endswith(".md"):
+                page = page_for(Path(url.path)).as_posix()
+                link.set("href", page + href[len(url.path):])
+        for table in list(root.findall("table")):
+            wrapper = Element("div", {"class": "table-wrap", "tabindex": "0"})
+            position = list(root).index(table)
+            root.remove(table)
+            wrapper.append(table)
+            root.insert(position, wrapper)
+
+
+def title_of(path):
+    return path.read_text(encoding="utf-8").splitlines()[0].removeprefix("# ")
+
+
+def layout(title, body, prefix):
+    return f"""<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{escape(title)} · 영상처리 실습</title>
+  <link rel="stylesheet" href="{prefix}web/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="{prefix}index.html"><span class="mark" aria-hidden="true">&gt;_</span>영상처리 실습</a>
+    <nav aria-label="학습 경로">
+      <a href="{prefix}{IMAGE_START}">영상처리·YOLO</a>
+      <a href="{prefix}{VIDEO_START}">FFmpeg 소스 분석</a>
+      <a href="{prefix}{PROJECT}">종합 과제</a>
+    </nav>
+  </div>
+</header>
+{body}
+<footer class="wrap">영상처리·YOLO와 FFmpeg 소스 분석</footer>
+</body>
+</html>
+"""
+
+
+def write(path, html):
+    path.write_text(html, encoding="utf-8")
+
+
+def chapter_list(sources):
+    items = "\n".join(
+        f'<li class="chapter"><a href="{page_for(source).name}">'
+        f'<span>{escape(title_of(source))}</span><span aria-hidden="true">→</span></a></li>'
+        for source in sources
+    )
+    return f'<ul class="chapter-list">{items}</ul>'
+
+
+def home():
+    return f"""<main class="wrap">
+<section class="hero" aria-labelledby="title">
+  <div>
+    <h1 id="title">영상처리 실습</h1>
+    <p class="lead">픽셀을 처리하고 YOLO로 물체를 검출합니다. FFmpeg 소스를 따라가며 동영상이 프레임으로 바뀌는 과정도 살펴봅니다.</p>
+    <div class="actions">
+      <a class="button primary" href="#tracks">트랙 고르기</a>
+      <a class="button" href="{PROJECT}">종합 과제</a>
+    </div>
+  </div>
+  <div class="terminal">
+    <div class="term-bar">저장소 루트에서 실행</div>
+    <pre><code><span class="prompt">$</span> python examples/image_lab.py
+Saved five images in out/image
+
+<span class="prompt">$</span> sh examples/ffmpeg_lab.sh
+80×60 · 5 fps · 10 frames</code></pre>
+  </div>
+</section>
+<div id="tracks" class="grid">
+  <section class="track">
+    <span class="tag">Python · NumPy</span>
+    <h2>영상처리·YOLO</h2>
+    <p>픽셀·색 공간, 필터·에지, 기하 변환, 주파수 영역, IoU·NMS를 익히고 YOLO를 버전별로 비교합니다.</p>
+    <dl><dt>시작점</dt><dd>픽셀, 색 공간과 표본화</dd>
+      <dt>선수 지식</dt><dd>Python 변수·함수·반복문, 리스트 인덱싱, 터미널 사용</dd></dl>
+    <div class="actions"><a class="button primary" href="{IMAGE_START}">영상처리 트랙 열기</a>
+      <a class="button" href="chapters/yolo/index.html">YOLO 버전별 목차</a></div>
+  </section>
+  <section class="track">
+    <span class="tag video">FFmpeg · C</span>
+    <h2>FFmpeg 소스 분석</h2>
+    <p>컨테이너와 타임스탬프를 읽고, 패킷이 디코더·필터·인코더를 거쳐 출력되는 경로를 추적합니다.</p>
+    <dl><dt>시작점</dt><dd>컨테이너, 코덱과 시간</dd>
+      <dt>선수 지식</dt><dd>셸 명령과 파일 경로. C 예제에는 포인터·구조체, 컴파일·링크 기초</dd></dl>
+    <div class="actions"><a class="button primary" href="{VIDEO_START}">FFmpeg 트랙 열기</a></div>
+  </section>
+</div>
+<section class="project">
+  <h2>동영상 객체 검출 프로젝트</h2>
+  <p>FFmpeg로 추출한 동일 프레임에서 YOLO 두 버전의 정확도와 지연 시간을 비교합니다.</p>
+  <a href="{PROJECT}">과제 안내 →</a>
+</section>
+</main>"""
+
+
+def render(source, *, chapters=(), sequence=(), track=""):
+    output = page_for(source)
+    relative = output.relative_to(ROOT)
+    prefix = "../" * (len(relative.parts) - 1)
+    parser = markdown.Markdown(extensions=["fenced_code", "tables"])
+    parser.treeprocessors.register(CourseLinks(parser), "course_links", 1)
+    content = parser.convert(source.read_text(encoding="utf-8"))
+    if chapters:
+        content += "<h2>챕터</h2>" + chapter_list(chapters)
+    nav = []
+    if sequence:
+        position = sequence.index(source)
+        for index, label in [(position - 1, "← 이전"), (position + 1, "다음 →")]:
+            if 0 <= index < len(sequence):
+                target = sequence[index]
+                nav.append(f'<a class="button" href="{page_for(target).name}">{label} · {escape(title_of(target))}</a>')
+    breadcrumb = f'<a href="{prefix}index.html">목차</a>'
+    if track and source.name != "README.md":
+        breadcrumb += f' / <a href="index.html">{escape(track)}</a>'
+    previous_next = f'<nav class="sequence" aria-label="챕터 이동">{"".join(nav)}</nav>'
+    body = f'<main class="wrap"><nav class="breadcrumb" aria-label="현재 위치">{breadcrumb}</nav><article class="lesson">{content}</article>{previous_next}</main>'
+    write(output, layout(title_of(source), body, prefix))
+
+
+def main():
+    foundations = sorted(FOUNDATIONS.glob("[0-9]*.md"), key=lambda p: (p.name.startswith("04-"), p.name))
+    yolo = sorted(YOLO.glob("[0-9]*.md"))
+    ffmpeg = sorted(FFMPEG.glob("[0-9]*.md"))
+    write(ROOT / "index.html", layout("두 트랙", home(), ""))
+    render(FOUNDATIONS / "README.md", chapters=foundations)
+    render(YOLO / "README.md")
+    render(FFMPEG / "README.md")
+    render(ROOT / "project.md")
+    for sequence, track in [(foundations, "영상처리·YOLO"), (yolo, "YOLO 버전별 목차"), (ffmpeg, "FFmpeg 소스 분석")]:
+        for source in sequence:
+            render(source, sequence=sequence, track=track)
+
+
+if __name__ == "__main__":
+    main()

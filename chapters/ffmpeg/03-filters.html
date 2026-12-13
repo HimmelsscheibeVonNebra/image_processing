@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>필터 그래프와 다시 쓰기 · 영상처리 실습</title>
+  <link rel="stylesheet" href="../../web/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">&gt;_</span>영상처리 실습</a>
+    <nav aria-label="학습 경로">
+      <a href="../../chapters/foundations/index.html">영상처리·YOLO</a>
+      <a href="../../chapters/ffmpeg/index.html">FFmpeg 소스 분석</a>
+      <a href="../../project.html">종합 과제</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap"><nav class="breadcrumb" aria-label="현재 위치"><a href="../../index.html">목차</a> / <a href="index.html">FFmpeg 소스 분석</a></nav><article class="lesson"><h1>필터 그래프와 다시 쓰기</h1>
+<p>필터는 디코딩된 프레임을 소비하고 새 프레임을 냅니다. 예제의 <code>scale,fps</code>는 크기를 바꾼 뒤 일정한 프레임률로 출력합니다. 인코더는 필터 출력을 패킷으로 압축하고 먹서는 출력 컨테이너에 기록합니다.</p>
+<h2>소스 읽기</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>읽을 파일</th>
+<th>확인할 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLI 필터 연결</td>
+<td><code>fftools/ffmpeg_filter.c</code></td>
+<td>입력·출력 링크와 필터 그래프 설정</td>
+</tr>
+<tr>
+<td>프레임률 변환</td>
+<td><code>libavfilter/vf_fps.c</code></td>
+<td>출력 타임스탬프와 프레임 생략·복제</td>
+</tr>
+<tr>
+<td>픽셀 재표본화</td>
+<td><code>libavfilter/vf_scale.c</code>, <code>libswscale/</code></td>
+<td>해상도, 픽셀 포맷과 크기 변환</td>
+</tr>
+<tr>
+<td>출력</td>
+<td><code>libavcodec/encode.c</code>, <code>libavformat/mux.c</code></td>
+<td>인코더 프레임 입력, 압축 패킷과 타임스탬프</td>
+</tr>
+</tbody>
+</table>
+</div><h2>예제 확장</h2>
+<p><code>examples/ffmpeg_lab.sh</code>에서 축소 크기를 바꾸고 출력 너비, 높이와 프레임 수를 <code>ffprobe</code>로 검증합니다. 프레임 수가 달라진 이유를 결과와 함께 적습니다. <code>scale</code> 앞에 <code>crop</code>을 넣고 동일 프레임의 검출 박스 좌표를 원본으로 복원해 봅니다. 그 다음 <code>-c:v ffv1</code> 부분을 다른 설치된 인코더로 바꿔 컨테이너에 기록된 코덱 정보를 비교합니다.</p>
+<p><a href="https://ffmpeg.org/ffmpeg-filters.html">FFmpeg 필터 문서</a> · <a href="https://github.com/FFmpeg/FFmpeg">FFmpeg 소스</a></p></article><nav class="sequence" aria-label="챕터 이동"><a class="button" href="02-decode.html">← 이전 · 패킷을 프레임으로 디코딩하기</a></nav></main>
+<footer class="wrap">영상처리·YOLO와 FFmpeg 소스 분석</footer>
+</body>
+</html>

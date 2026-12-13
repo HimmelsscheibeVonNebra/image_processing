@@ -1,0 +1,19 @@
+# 컨테이너, 코덱과 시간
+
+컨테이너는 서로 다른 스트림과 메타데이터를 담습니다. 디먹서는 스트림별 압축 패킷을 꺼내고, 디코더는 패킷으로 영상 프레임을 복원합니다. PTS는 표시 시각을, DTS는 디코딩 시각을 나타냅니다. 각각의 정수 값에 스트림의 time base를 곱하면 초 단위 시각을 구할 수 있습니다. PTS와 DTS는 프레임 순서 재배열이 있을 때 달라질 수 있습니다.
+
+## 소스 읽기
+
+FFmpeg 소스에서 `libavformat/demux.c`의 `avformat_open_input`, `avformat_find_stream_info`, `av_read_frame` 선언과 정의를 찾습니다. Matroska 입력은 `libavformat/matroskadec.c`에서 읽는 경로를 따라갑니다. `libavformat/avformat.h`의 `AVStream`에서 `time_base`와 `codecpar`를 확인합니다.
+
+## 실습
+
+```sh
+sh examples/ffmpeg_lab.sh
+ffprobe -v error -select_streams v:0 -show_packets \
+  -show_entries packet=pts,dts,pts_time,dts_time,size out/ffmpeg/input.mkv
+```
+
+출력에서 패킷 세 개를 골라 시각을 직접 환산합니다. 이어서 `ffmpeg -i out/ffmpeg/input.mkv -c copy out/ffmpeg/copy.mkv`를 실행하고 재인코딩 없이 패킷을 새 파일에 쓰는 경로를 그립니다.
+
+[FFmpeg 소스](https://github.com/FFmpeg/FFmpeg) · [ffprobe 문서](https://ffmpeg.org/ffprobe.html)

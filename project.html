@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>종합 과제 · 동영상 검출 파이프라인 · 영상처리 실습</title>
+  <link rel="stylesheet" href="web/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true">&gt;_</span>영상처리 실습</a>
+    <nav aria-label="학습 경로">
+      <a href="chapters/foundations/index.html">영상처리·YOLO</a>
+      <a href="chapters/ffmpeg/index.html">FFmpeg 소스 분석</a>
+      <a href="project.html">종합 과제</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap"><nav class="breadcrumb" aria-label="현재 위치"><a href="index.html">목차</a></nav><article class="lesson"><h1>종합 과제 · 동영상 검출 파이프라인</h1>
+<p>FFmpeg로 짧은 공개 또는 직접 촬영한 영상의 스트림을 확인하고 일정한 간격으로 프레임을 추출합니다. 얼굴이나 개인정보가 포함되지 않은 장면을 사용합니다. 같은 검증 프레임과 입력 해상도로 두 YOLO 버전을 비교합니다.</p>
+<ol>
+<li>입력 영상의 코덱, 해상도, 프레임률과 time base, 추출 명령을 기록합니다.</li>
+<li>검출할 클래스와 검증 프레임을 정하고 박스를 표시합니다. 인접 프레임이 학습과 검증에 섞이지 않도록 영상 단위로 나눕니다.</li>
+<li>모델별 버전과 체크포인트를 기록하고, 같은 장치에서 워밍업한 뒤 전처리·추론·후처리 지연을 비교합니다.</li>
+<li>성공·오탐·누락 사례를 각각 그림으로 제시합니다. 라벨이 충분하다면 AP와 객체 크기별 오류를 함께 보고합니다.</li>
+</ol>
+<p>제출물은 재실행 명령, 비교표, 실패 사례 분석입니다. 평가는 재현성 30%, 좌표·라벨·지표의 정확성 30%, 비교 실험과 해석 40%입니다.</p></article><nav class="sequence" aria-label="챕터 이동"></nav></main>
+<footer class="wrap">영상처리·YOLO와 FFmpeg 소스 분석</footer>
+</body>
+</html>

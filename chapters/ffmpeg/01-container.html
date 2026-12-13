@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>컨테이너, 코덱과 시간 · 영상처리 실습</title>
+  <link rel="stylesheet" href="../../web/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">&gt;_</span>영상처리 실습</a>
+    <nav aria-label="학습 경로">
+      <a href="../../chapters/foundations/index.html">영상처리·YOLO</a>
+      <a href="../../chapters/ffmpeg/index.html">FFmpeg 소스 분석</a>
+      <a href="../../project.html">종합 과제</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap"><nav class="breadcrumb" aria-label="현재 위치"><a href="../../index.html">목차</a> / <a href="index.html">FFmpeg 소스 분석</a></nav><article class="lesson"><h1>컨테이너, 코덱과 시간</h1>
+<p>컨테이너는 서로 다른 스트림과 메타데이터를 담습니다. 디먹서는 스트림별 압축 패킷을 꺼내고, 디코더는 패킷으로 영상 프레임을 복원합니다. PTS는 표시 시각을, DTS는 디코딩 시각을 나타냅니다. 각각의 정수 값에 스트림의 time base를 곱하면 초 단위 시각을 구할 수 있습니다. PTS와 DTS는 프레임 순서 재배열이 있을 때 달라질 수 있습니다.</p>
+<h2>소스 읽기</h2>
+<p>FFmpeg 소스에서 <code>libavformat/demux.c</code>의 <code>avformat_open_input</code>, <code>avformat_find_stream_info</code>, <code>av_read_frame</code> 선언과 정의를 찾습니다. Matroska 입력은 <code>libavformat/matroskadec.c</code>에서 읽는 경로를 따라갑니다. <code>libavformat/avformat.h</code>의 <code>AVStream</code>에서 <code>time_base</code>와 <code>codecpar</code>를 확인합니다.</p>
+<h2>실습</h2>
+<pre><code class="language-sh">sh examples/ffmpeg_lab.sh
+ffprobe -v error -select_streams v:0 -show_packets \
+  -show_entries packet=pts,dts,pts_time,dts_time,size out/ffmpeg/input.mkv
+</code></pre>
+<p>출력에서 패킷 세 개를 골라 시각을 직접 환산합니다. 이어서 <code>ffmpeg -i out/ffmpeg/input.mkv -c copy out/ffmpeg/copy.mkv</code>를 실행하고 재인코딩 없이 패킷을 새 파일에 쓰는 경로를 그립니다.</p>
+<p><a href="https://github.com/FFmpeg/FFmpeg">FFmpeg 소스</a> · <a href="https://ffmpeg.org/ffprobe.html">ffprobe 문서</a></p></article><nav class="sequence" aria-label="챕터 이동"><a class="button" href="02-decode.html">다음 → · 패킷을 프레임으로 디코딩하기</a></nav></main>
+<footer class="wrap">영상처리·YOLO와 FFmpeg 소스 분석</footer>
+</body>
+</html>
