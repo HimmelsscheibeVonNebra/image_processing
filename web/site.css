@@ -103,3 +103,9 @@ footer { padding: 1rem 0 2rem; color: var(--muted); font-size: .85rem; }
 }
 
 #detect-canvas { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+
+.lab-file { margin-bottom: 1rem; }
+.lab-file input { display: block; max-width: 100%; margin-block: .4rem; font: inherit; }
+.lab-file p, #lab-preview-status { color: var(--muted); font-size: .9rem; }
+#lab-preview-status:empty { display: none; }
+.lab-options input { display: block; width: 8rem; padding: .3rem .55rem; margin-top: .25rem; font: inherit; }

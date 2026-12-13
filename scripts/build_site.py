@@ -18,7 +18,7 @@ LABS = {
     FOUNDATIONS / "01-pixels.md": ("pixels.py", "RGB와 회색조를 비교합니다. 도형의 채널 값을 바꾼 뒤 다시 실행해 보세요."),
     FOUNDATIONS / "02-filtering.md": ("filter.py", "블러 반경을 바꾸고 잡음과 에지의 변화를 비교해 보세요."),
     FOUNDATIONS / "05-frequency.md": ("frequency.py", "통과 반경을 8, 16, 32로 바꿔 줄무늬와 물체 경계를 비교해 보세요."),
-    FFMPEG / "01-container.md": ("", "2초 분량의 합성 영상에서 프레임을 추출합니다. 초당 프레임 수나 최대 프레임 수를 바꿔 보세요."),
+    FFMPEG / "01-container.md": ("", "예제 영상이나 내 동영상에서 프레임을 추출합니다. 시작 시간과 초당 추출 수를 바꿔 보세요."),
 }
 
 
@@ -149,16 +149,24 @@ def browser_lab(source, prefix):
     else:
         kind = "ffmpeg"
         reset = ""
-        controls = f"""<video class="lab-video" controls preload="metadata" src="{prefix}web/labs/sample.webm"></video>
+        controls = f"""<div class="lab-file">
+            <label for="lab-video-file">내 동영상 파일</label>
+            <input id="lab-video-file" type="file" accept="video/*,.mkv,.mov,.avi,.m4v,.ts,.mpg" aria-describedby="lab-file-hint">
+            <button class="button" type="button" id="lab-use-example" disabled>예제 영상으로 돌아가기</button>
+            <p id="lab-file-hint">파일당 최대 64 MiB. 영상은 브라우저 안에서 처리합니다. 추출 이미지는 긴 변을 최대 1,280픽셀로 제한합니다.</p>
+          </div>
+          <video class="lab-video" controls preload="metadata" src="{prefix}web/labs/sample.webm"></video>
+          <p id="lab-preview-status" role="status"></p>
           <div class="lab-options">
             <label>예제 영상<select id="lab-sample"><option value="sample.webm">테스트 패턴</option><option value="objects.webm">NASA 우주비행사</option></select></label>
+            <label>시작 시간(초)<input id="lab-start" type="number" min="0" step="0.1" value="0" required></label>
             <label>초당 추출 수<select id="lab-fps"><option>1</option><option selected>2</option><option>5</option><option>10</option></select></label>
             <label>최대 프레임 수<select id="lab-limit"><option>1</option><option selected>4</option><option>8</option><option>12</option></select></label>
           </div>
-          <pre><code id="lab-command">ffmpeg -i sample.webm -vf "fps=2" -frames:v 4 frame-%02d.png</code></pre>"""
+          <pre><code id="lab-command">ffmpeg -i sample.webm -map 0:v:0 -vf "fps=2" -frames:v 4 frame-%02d.png</code></pre>"""
         detector = """<section id="yolo-lab" class="browser-lab">
           <h2>YOLOv8n 객체 검출</h2>
-          <p>객체가 있는 프레임을 보려면 NASA 영상을 선택하세요. 위에서 프레임을 추출한 뒤 여기서 검출합니다. 첫 검출 시 모델과 실행 환경을 내려받습니다.</p>
+          <p>내 동영상이나 예제에서 프레임을 추출한 뒤, 여기서 프레임을 골라 검출합니다. 첫 검출 시 모델과 실행 환경을 내려받습니다.</p>
           <div class="lab-options">
             <label>추출한 프레임<select id="detect-frame" disabled></select></label>
             <label>최소 신뢰도<select id="detect-confidence"><option value="0.15">15%</option><option value="0.25" selected>25%</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="0.9">90%</option></select></label>
@@ -182,7 +190,7 @@ def browser_lab(source, prefix):
       <details><summary>실행 로그</summary><pre id="lab-log" tabindex="0"></pre></details>
 {detector}
     </section>
-    <script type="module" src="{prefix}web/labs/ui.js?v=2"></script>"""
+    <script type="module" src="{prefix}web/labs/ui.js?v=3"></script>"""
 
 
 def render(source, *, chapters=(), sequence=(), track=""):

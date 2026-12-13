@@ -26,6 +26,6 @@ ffprobe -v error -select_streams v:0 -show_packets \
 
 ## FFmpeg에서 YOLO로 연결하기
 
-아래 실습에서 **NASA 우주비행사**를 고른 다음 프레임을 추출합니다. 그 PNG를 선택해 YOLOv8n으로 검출할 수 있습니다. 예제 영상은 NASA의 Eileen Collins 공개 사진을 2초 동영상으로 만든 것입니다. [사진 출처와 공개 이용 정보](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut)
+아래 실습에서 **내 동영상 파일**을 선택하거나 **NASA 우주비행사** 예제를 고른 다음 프레임을 추출합니다. 원하는 구간은 시작 시간(초)으로 지정합니다. 그 PNG를 선택해 YOLOv8n으로 검출할 수 있습니다. 예제 영상은 NASA의 Eileen Collins 공개 사진을 2초 동영상으로 만든 것입니다. [사진 출처와 공개 이용 정보](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut)
 
 모델은 [YOLOv8n ONNX](https://huggingface.co/webml/yolov8n)에서 불러오며, 영상과 모델의 계산은 브라우저에서 수행됩니다. [ONNX Runtime Web](https://onnxruntime.ai/docs/get-started/with-javascript/web.html)

@@ -3,6 +3,7 @@ const FFMPEG = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/";
 const output = "/lesson-output";
 let python;
 let ffmpeg;
+let videoSettings;
 const loadedVideos = new Set();
 
 const message = (type, value) => self.postMessage({ type, value });
@@ -32,7 +33,14 @@ async function runPython(code) {
   }
 }
 
-async function extractFrames({ fps, limit, sample }) {
+async function extractFrames({ fps, limit, sample, file, start = 0 }) {
+  videoSettings ??= await import("./video-input.js");
+  const { frameArguments, localVideoError, LOCAL_VIDEO_NAME } = videoSettings;
+  const fileError = localVideoError(file);
+  if (fileError) throw new Error(fileError);
+  if (!Number.isFinite(start) || start < 0 || ![1, 2, 5, 10].includes(fps) || ![1, 4, 8, 12].includes(limit)) {
+    throw new Error("추출 설정이 올바르지 않습니다.");
+  }
   if (!ffmpeg) {
     message("status", "FFmpeg 엔진을 불러오는 중…");
     const script = FFMPEG + "ffmpeg-core.js";
@@ -43,8 +51,10 @@ async function extractFrames({ fps, limit, sample }) {
     runtime.setLogger(({ message: line }) => message("log", line));
     ffmpeg = runtime;
   }
-  const filename = sample === "objects.webm" ? "objects.webm" : "sample.webm";
-  if (!loadedVideos.has(filename)) {
+  const filename = file ? LOCAL_VIDEO_NAME : sample === "objects.webm" ? "objects.webm" : "sample.webm";
+  if (file) {
+    ffmpeg.FS.writeFile(filename, new Uint8Array(await file.arrayBuffer()));
+  } else if (!loadedVideos.has(filename)) {
     const response = await fetch(filename);
     if (!response.ok) throw new Error("예제 영상을 불러오지 못했습니다.");
     ffmpeg.FS.writeFile("/" + filename, new Uint8Array(await response.arrayBuffer()));
@@ -52,13 +62,13 @@ async function extractFrames({ fps, limit, sample }) {
   }
   message("status", "프레임 추출 중…");
   try {
-    ffmpeg.exec("-hide_banner", "-i", "/" + filename, "-vf", `fps=${fps}`,
-      "-frames:v", String(limit), "-threads", "1", "/frame-%02d.png");
+    ffmpeg.exec("-hide_banner", ...frameArguments({ filename, start, fps, limit, local: Boolean(file) }));
     if (ffmpeg.ret !== 0) throw new Error(`FFmpeg 종료 코드: ${ffmpeg.ret}`);
     return ffmpeg.FS.readdir("/").filter(name => /^frame-\d+\.png$/.test(name)).sort()
       .map(name => ({ name, bytes: ffmpeg.FS.readFile("/" + name) }));
   } finally {
     ffmpeg.reset();
+    if (file) ffmpeg.FS.unlink(filename);
     for (const name of ffmpeg.FS.readdir("/")) {
       if (/^frame-\d+\.png$/.test(name)) ffmpeg.FS.unlink("/" + name);
     }
