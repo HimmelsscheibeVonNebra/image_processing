@@ -142,3 +142,7 @@ footer { padding: 1rem 0 2rem; color: var(--muted); font-size: .85rem; }
 }
 #basics-track .is-sampled { background: var(--accent-bg); }
 #basics-track button[aria-pressed="true"] { border: 2px solid var(--accent); font-weight: 800; }
+
+.advanced-tracks { margin-top: 1.8rem; }
+.track h3 { margin: 0 0 .55rem; font-size: 1.25rem; }
+.track h3 + p { margin-top: 0; }

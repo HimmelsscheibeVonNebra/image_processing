@@ -11,13 +11,15 @@
   <div class="wrap">
     <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">&gt;_</span>영상처리 실습</a>
     <nav aria-label="학습 경로">
-      <a href="../../chapters/foundations/index.html">영상처리·YOLO</a>
-      <a href="../../chapters/ffmpeg/index.html">FFmpeg 소스 분석</a>
+      <a href="../../chapters/foundations/index.html">이미지 처리 기초</a>
+      <a href="../../chapters/video/index.html">동영상 처리 기초</a>
+      <a href="../../chapters/yolo/index.html">YOLO</a>
+      <a href="../../chapters/ffmpeg/index.html">FFmpeg</a>
       <a href="../../project.html">종합 과제</a>
     </nav>
   </div>
 </header>
-<main class="wrap"><nav class="breadcrumb" aria-label="현재 위치"><a href="../../index.html">목차</a> / <a href="index.html">영상처리·YOLO</a></nav><article class="lesson"><h1>객체 검출과 평가</h1>
+<main class="wrap"><nav class="breadcrumb" aria-label="현재 위치"><a href="../../index.html">목차</a> / <a href="index.html">이미지 처리 기초</a></nav><article class="lesson"><h1>객체 검출과 평가</h1>
 <p><img alt="겹치는 검출 후보와 NMS 후 남은 박스 비교" src="../../web/figures/04-detection.png" /></p>
 <p><em>왼쪽에 겹쳐 있던 같은 클래스의 후보 둘 중 낮은 점수의 후보가 오른쪽에서 사라집니다.</em></p>
 <h2>핵심 이론</h2>
@@ -29,6 +31,6 @@
 <pre><code class="language-sh">yolo predict model=yolo11n.pt source=sample.jpg device=cpu imgsz=640
 </code></pre>
 <p>실험에는 패키지 버전, 모델 이름, 이미지 크기, 장치, 정밀도, 워밍업, 반복 횟수를 적습니다.</p></article><nav class="sequence" aria-label="챕터 이동"><a class="button" href="05-frequency.html">← 이전 · 주파수 영역과 압축</a></nav></main>
-<footer class="wrap">영상처리·YOLO와 FFmpeg 소스 분석</footer>
+<footer class="wrap">이미지·동영상 처리 실습</footer>
 </body>
 </html>

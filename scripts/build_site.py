@@ -11,10 +11,12 @@ ROOT = Path(__file__).resolve().parents[1]
 FOUNDATIONS = ROOT / "chapters/foundations"
 YOLO = ROOT / "chapters/yolo"
 FFMPEG = ROOT / "chapters/ffmpeg"
+VIDEO = ROOT / "chapters/video"
 IMAGE_START = "chapters/foundations/index.html"
 BEGINNER = "chapters/foundations/00-start.html"
-VIDEO_START = "chapters/ffmpeg/index.html"
-VIDEO_BEGINNER = "chapters/ffmpeg/00-video-basics.html"
+VIDEO_START = "chapters/video/index.html"
+FFMPEG_START = "chapters/ffmpeg/index.html"
+YOLO_START = "chapters/yolo/index.html"
 PROJECT = "project.html"
 LABS = {
     FOUNDATIONS / "01-pixels.md": ("pixels.py", "RGB와 회색조를 비교합니다. 도형의 채널 값을 바꾼 뒤 다시 실행해 보세요."),
@@ -63,14 +65,16 @@ def layout(title, body, prefix):
   <div class="wrap">
     <a class="brand" href="{prefix}index.html"><span class="mark" aria-hidden="true">&gt;_</span>영상처리 실습</a>
     <nav aria-label="학습 경로">
-      <a href="{prefix}{IMAGE_START}">영상처리·YOLO</a>
-      <a href="{prefix}{VIDEO_START}">FFmpeg 소스 분석</a>
+      <a href="{prefix}{IMAGE_START}">이미지 처리 기초</a>
+      <a href="{prefix}{VIDEO_START}">동영상 처리 기초</a>
+      <a href="{prefix}{YOLO_START}">YOLO</a>
+      <a href="{prefix}{FFMPEG_START}">FFmpeg</a>
       <a href="{prefix}{PROJECT}">종합 과제</a>
     </nav>
   </div>
 </header>
 {body}
-<footer class="wrap">영상처리·YOLO와 FFmpeg 소스 분석</footer>
+<footer class="wrap">이미지·동영상 처리 실습</footer>
 </body>
 </html>
 """
@@ -94,11 +98,10 @@ def home():
 <section class="hero" aria-labelledby="title">
   <div>
     <h1 id="title">영상처리 실습</h1>
-    <p class="lead">픽셀을 처리하고 YOLO로 물체를 검출합니다. FFmpeg 소스를 따라가며 동영상이 프레임으로 바뀌는 과정도 살펴봅니다.</p>
+    <p class="lead">정지 이미지는 픽셀과 색부터, 동영상은 프레임과 시간부터 시작합니다. 기초를 익힌 뒤 YOLO와 FFmpeg로 이어서 실습합니다.</p>
     <div class="actions">
-      <a class="button primary" href="{BEGINNER}">처음 배우는 이미지 처리</a>
-      <a class="button" href="chapters/ffmpeg/01-container.html#browser-lab">프레임 추출 실습</a>
-      <a class="button" href="chapters/ffmpeg/01-container.html?sample=objects#browser-lab">YOLO 객체 검출 실습</a>
+      <a class="button primary" href="{IMAGE_START}">이미지 처리 기초</a>
+      <a class="button" href="{VIDEO_START}">동영상 처리 기초</a>
     </div>
   </div>
   <div class="terminal">
@@ -110,25 +113,40 @@ Saved five images in out/image
 80×60 · 5 fps · 10 frames</code></pre>
   </div>
 </section>
-<div id="tracks" class="grid">
-  <section class="track">
-    <span class="tag">Python · NumPy</span>
-    <h2>영상처리·YOLO</h2>
-    <p>픽셀·색 공간, 필터·에지, 기하 변환, 주파수 영역, IoU·NMS를 익히고 YOLO를 버전별로 비교합니다.</p>
-    <dl><dt>시작점</dt><dd><a href="{BEGINNER}">픽셀과 밝기 입문</a> · 브라우저에서 바로 실습</dd>
-      <dt>선수 지식</dt><dd>입문 실습은 누구나 시작할 수 있습니다. 이후 Python 예제에서 배열을 다룹니다.</dd></dl>
-    <div class="actions"><a class="button primary" href="{IMAGE_START}">영상처리 트랙 열기</a>
-      <a class="button" href="chapters/yolo/index.html">YOLO 버전별 목차</a></div>
-  </section>
-  <section class="track">
-    <span class="tag video">FFmpeg · C</span>
-    <h2>FFmpeg 소스 분석</h2>
-    <p>컨테이너와 타임스탬프를 읽고, 패킷이 디코더·필터·인코더를 거쳐 출력되는 경로를 추적합니다.</p>
-    <dl><dt>시작점</dt><dd><a href="{VIDEO_BEGINNER}">프레임과 FPS 입문</a> · 브라우저에서 바로 실습</dd>
-      <dt>선수 지식</dt><dd>셸 명령과 파일 경로. C 예제에는 포인터·구조체, 컴파일·링크 기초</dd></dl>
-    <div class="actions"><a class="button primary" href="{VIDEO_START}">FFmpeg 트랙 열기</a></div>
-  </section>
-</div>
+<section id="tracks" aria-labelledby="basics-title">
+  <h2 id="basics-title">기초 과정</h2>
+  <div class="grid">
+    <article class="track">
+      <h3>이미지 처리 기초</h3>
+      <p>픽셀·RGB·밝기를 직접 조작한 뒤 필터, 기하 변환, 분할, 주파수 영역을 익힙니다.</p>
+      <div class="actions"><a class="button primary" href="{IMAGE_START}">이미지 챕터 보기</a>
+        <a class="button" href="{BEGINNER}#pixel-playground">픽셀 실험실</a></div>
+    </article>
+    <article class="track">
+      <h3>동영상 처리 기초</h3>
+      <p>프레임을 한 장씩 넘기며 FPS, 해상도, 재생 시간, 프레임 추출의 관계를 확인합니다.</p>
+      <div class="actions"><a class="button primary" href="{VIDEO_START}">동영상 챕터 보기</a>
+        <a class="button" href="{VIDEO_START}#video-basics-lab">프레임 실험실</a></div>
+    </article>
+  </div>
+</section>
+<section class="advanced-tracks" aria-labelledby="advanced-title">
+  <h2 id="advanced-title">응용과 소스 분석</h2>
+  <div class="grid">
+    <article class="track">
+      <h3>YOLO 객체 검출</h3>
+      <p>검출 박스와 신뢰도를 해석하고 YOLO 버전별 아키텍처를 비교합니다.</p>
+      <div class="actions"><a class="button" href="{YOLO_START}">YOLO 챕터 보기</a>
+        <a class="button" href="chapters/ffmpeg/01-container.html?sample=objects#browser-lab">객체 검출 실습</a></div>
+    </article>
+    <article class="track">
+      <h3>FFmpeg 소스 분석</h3>
+      <p>컨테이너와 타임스탬프부터 디코더, 필터, 인코더의 소스 경로까지 추적합니다.</p>
+      <div class="actions"><a class="button" href="{FFMPEG_START}">FFmpeg 챕터 보기</a>
+        <a class="button" href="chapters/ffmpeg/01-container.html#browser-lab">프레임 추출 실습</a></div>
+    </article>
+  </div>
+</section>
 <section class="project">
   <h2>동영상 객체 검출 프로젝트</h2>
   <p>FFmpeg로 추출한 동일 프레임에서 YOLO 두 버전의 정확도와 지연 시간을 비교합니다.</p>
@@ -138,7 +156,7 @@ Saved five images in out/image
 
 
 def browser_lab(source, prefix):
-    if source == FFMPEG / "00-video-basics.md":
+    if source == VIDEO / "README.md":
         return f"""<section id="video-basics-lab" class="browser-lab">
       <h2>프레임 실험실</h2>
       <canvas width="320" height="180" aria-label="프레임에 따라 오른쪽으로 이동하는 사각형"></canvas>
@@ -268,12 +286,25 @@ def main():
     foundations = sorted(FOUNDATIONS.glob("[0-9]*.md"), key=lambda p: (p.name.startswith("04-"), p.name))
     yolo = sorted(YOLO.glob("[0-9]*.md"))
     ffmpeg = sorted(FFMPEG.glob("[0-9]*.md"))
-    write(ROOT / "index.html", layout("두 트랙", home(), ""))
+    write(ROOT / "index.html", layout("학습 목차", home(), ""))
     render(FOUNDATIONS / "README.md", chapters=foundations)
+    render(VIDEO / "README.md")
+    old_video = FFMPEG / "00-video-basics.html"
+    write(old_video, """<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="0; url=../video/index.html">
+  <title>동영상 처리 기초</title>
+</head>
+<body><p><a href="../video/index.html">동영상 처리 기초로 이동</a></p></body>
+</html>
+""")
     render(YOLO / "README.md")
     render(FFMPEG / "README.md")
     render(ROOT / "project.md")
-    for sequence, track in [(foundations, "영상처리·YOLO"), (yolo, "YOLO 버전별 목차"), (ffmpeg, "FFmpeg 소스 분석")]:
+    for sequence, track in [(foundations, "이미지 처리 기초"), (yolo, "YOLO 버전별 목차"), (ffmpeg, "FFmpeg 소스 분석")]:
         for source in sequence:
             render(source, sequence=sequence, track=track)
 

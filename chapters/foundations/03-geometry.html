@@ -11,13 +11,15 @@
   <div class="wrap">
     <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">&gt;_</span>영상처리 실습</a>
     <nav aria-label="학습 경로">
-      <a href="../../chapters/foundations/index.html">영상처리·YOLO</a>
-      <a href="../../chapters/ffmpeg/index.html">FFmpeg 소스 분석</a>
+      <a href="../../chapters/foundations/index.html">이미지 처리 기초</a>
+      <a href="../../chapters/video/index.html">동영상 처리 기초</a>
+      <a href="../../chapters/yolo/index.html">YOLO</a>
+      <a href="../../chapters/ffmpeg/index.html">FFmpeg</a>
       <a href="../../project.html">종합 과제</a>
     </nav>
   </div>
 </header>
-<main class="wrap"><nav class="breadcrumb" aria-label="현재 위치"><a href="../../index.html">목차</a> / <a href="index.html">영상처리·YOLO</a></nav><article class="lesson"><h1>기하 변환과 분할</h1>
+<main class="wrap"><nav class="breadcrumb" aria-label="현재 위치"><a href="../../index.html">목차</a> / <a href="index.html">이미지 처리 기초</a></nav><article class="lesson"><h1>기하 변환과 분할</h1>
 <p><img alt="원본 좌표, 여백이 추가된 이미지, 임계값으로 얻은 마스크" src="../../web/figures/03-geometry.png" /></p>
 <p><em>가운데에서는 크기와 여백이 좌표를 바꾸고, 오른쪽에서는 임계값이 각 픽셀을 흑백으로 나눕니다.</em></p>
 <h2>핵심 이론</h2>
@@ -25,6 +27,6 @@
 <p>크기 변경, 이동, 회전은 이미지 좌표계를 바꿉니다. 검출 박스에도 같은 변환을 적용한 뒤 새 이미지 범위에 잘라야 합니다. Letterbox는 종횡비를 유지한 채 크기를 바꾸고 남는 영역을 패딩합니다. 좌표 복원에는 실제 패딩과 축별 크기 비율을 사용합니다.</p>
 <p>이진 분할은 픽셀마다 전경인지 결정합니다. 전경의 작은 구멍을 줄이는 닫기 연산은 팽창 후 침식으로 구성합니다. 마스크 크기를 조절할 때 최근접 보간을 쓰면 정수 클래스 ID를 유지할 수 있습니다.</p>
 <p><strong>실습.</strong> <code>out/image/gray.png</code>에 두 가지 임계값을 적용합니다. 연결된 전경을 비교한 뒤 서로 다른 세로·가로 배율을 쓸 때 박스 좌표의 역변환도 계산합니다.</p></article><nav class="sequence" aria-label="챕터 이동"><a class="button" href="02-filtering.html">← 이전 · 공간 필터와 에지</a><a class="button" href="05-frequency.html">다음 → · 주파수 영역과 압축</a></nav></main>
-<footer class="wrap">영상처리·YOLO와 FFmpeg 소스 분석</footer>
+<footer class="wrap">이미지·동영상 처리 실습</footer>
 </body>
 </html>
