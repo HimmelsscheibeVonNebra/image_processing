@@ -1,0 +1,40 @@
+# 이진 마스크와 형태학
+
+![점과 구멍이 든 이진 마스크와 열기·닫기 결과](../../web/figures/08-masks.png)
+
+## 임계값과 주변 픽셀
+
+회색 영상에서 120 이상이면 전경, 미만이면 배경으로 정해 만든 결과를 **이진 마스크**라고 합니다. 흰색을 전경으로 할 때 **팽창**은 주변에 흰색이 하나라도 있으면 흰색을 남깁니다. **침식**은 주변이 모두 흰색이어야 흰색을 남깁니다. 주변의 크기를 크게 하면 작은 구조에 미치는 영향도 커집니다.
+
+| 연산 | 순서 | 관찰할 효과 |
+|---|---|---|
+| 열기 | 침식 → 팽창 | 작은 전경 점 제거 |
+| 닫기 | 팽창 → 침식 | 전경의 작은 구멍이나 짧은 틈 메우기 |
+
+## 실습
+
+```python
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFilter
+
+Path("out/image").mkdir(parents=True, exist_ok=True)
+mask = Image.new("L", (32, 24))
+draw = ImageDraw.Draw(mask)
+draw.rectangle((6, 5, 24, 18), fill=255)
+draw.point((14, 12), fill=0)
+draw.point((3, 9), fill=255)
+for name, result in [
+    ("mask", mask),
+    ("opened", mask.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))),
+    ("closed", mask.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3))),
+]:
+    result.resize((320, 240), Image.Resampling.NEAREST).save(f"out/image/{name}.png")
+```
+
+**확인 문제.** 얇은 글씨를 검출할 때 큰 주변 영역으로 열기를 적용하면 어떤 문제가 생길까요?
+
+<details><summary>풀이</summary>
+
+얇은 획이 침식에서 통째로 없어질 수 있습니다. 사라진 획은 뒤의 팽창에서 그대로 돌아오지 않으므로 획 두께를 보고 작은 영역부터 비교합니다.
+
+</details>

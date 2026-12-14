@@ -151,10 +151,75 @@ def foundations():
                 ("Low-pass output", Image.fromarray(filtered.clip(0, 255).astype(np.uint8)))])
 
 
+def extended_foundations():
+    x = np.tile(np.linspace(25, 110, 160), (96, 1))
+    x[20:70, 35:95] += 22
+
+    def gray(values):
+        return Image.fromarray(np.rint(values).clip(0, 255).astype(np.uint8))
+
+    comparison("06-tone", "Brightness and contrast", "An offset shifts brightness. A gain changes the spacing between values.",
+               [("Dim input", gray(x)), ("Add 45", gray(x + 45)),
+                ("Contrast stretch", gray((x - 65) * 2 + 95))])
+    stripe = gray(np.tile(np.where((np.arange(96) // 2) % 2, 220, 30), (48, 1)))
+    comparison("07-resampling", "Downsampling a fine pattern", "Averaging reduces false stripes when reducing resolution.",
+               [("Input", stripe), ("Nearest", stripe.resize((19, 12), Image.Resampling.NEAREST)),
+                ("Area average", stripe.resize((19, 12), Image.Resampling.BOX))])
+    mask = Image.new("L", (32, 24))
+    draw = ImageDraw.Draw(mask)
+    draw.rectangle((6, 5, 24, 18), fill=255)
+    draw.point((14, 12), fill=0)
+    draw.point((3, 9), fill=255)
+    comparison("08-masks", "Morphology on a binary mask", "Opening removes the dot. Closing fills the hole.",
+               [("Input", mask),
+                ("Opening", mask.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))),
+                ("Closing", mask.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3)))])
+
+
+def video_timeline():
+    image, draw = canvas("Frame spacing and display time", "The frame number alone does not give the display time.")
+    for y, label, times in [(115, "Constant", [0, .25, .5, .75]), (204, "Variable", [0, .10, .50, .80])]:
+        text(draw, (36, y - 2), label, 20, anchor="lm")
+        draw.line((190, y, 845, y), fill="#a7b9cf", width=3)
+        for timestamp in times:
+            x = 200 + int(790 * timestamp)
+            draw.ellipse((x - 6, y - 6, x + 6, y + 6), fill=ACCENT)
+            text(draw, (x, y + 23), f"{timestamp:g} s", 16, MUTED, anchor="mt")
+    image.save(OUT / "01-video-frame-time.png")
+
+
+def video_streams():
+    image, draw = canvas("Container and streams", "A file wraps streams; each stream has its own codec and timing.")
+    draw.rounded_rectangle((35, 84, 865, 239), 12, fill="white", outline="#a7b9cf", width=2)
+    text(draw, (58, 104), "Example container: MP4", 21)
+    for i, (label, color) in enumerate([("Video stream  /  H.264", "#d5efe6"), ("Audio stream  /  AAC", "#dce8f8")]):
+        y = 141 + i * 43
+        draw.rounded_rectangle((58, y, 840, y + 36), 6, fill=color)
+        text(draw, (75, y + 7), label, 18)
+    image.save(OUT / "02-video-streams.png")
+
+
+def video_clip():
+    image, draw = canvas("Trim and sample a clip", "0.5 s to 1.5 s is a one-second clip.")
+    for start, end, color in [(80, 265, "#dce8f8"), (265, 635, "#d5efe6"), (635, 820, "#dce8f8")]:
+        draw.rectangle((start, 109, end, 164), fill=color)
+    for x, label in [(80, "0 s"), (265, "0.5 s"), (450, "1 s"), (635, "1.5 s"), (820, "2 s")]:
+        draw.line((x, 164, x, 174), fill=MUTED, width=2)
+        text(draw, (x, 185), label, 17, anchor="mt")
+    for x in (265, 450):
+        draw.ellipse((x - 7, 129, x + 7, 143), fill=ACCENT)
+    text(draw, (450, 225), "Two sampled frames at 2 FPS", 19, anchor="mm")
+    image.save(OUT / "03-video-operations.png")
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     first_pixels()
     first_video()
     foundations()
+    extended_foundations()
+    video_timeline()
+    video_streams()
+    video_clip()
     for name, stages in DIAGRAMS.items():
         flow(name, stages)

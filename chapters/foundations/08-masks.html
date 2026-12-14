@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>이진 마스크와 형태학 · 영상처리 실습</title>
+  <link rel="stylesheet" href="../../web/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">&gt;_</span>영상처리 실습</a>
+    <nav aria-label="학습 경로">
+      <a href="../../chapters/foundations/index.html">이미지 처리 기초</a>
+      <a href="../../chapters/video/index.html">동영상 처리 기초</a>
+      <a href="../../chapters/yolo/index.html">YOLO</a>
+      <a href="../../chapters/ffmpeg/index.html">FFmpeg</a>
+      <a href="../../project.html">종합 과제</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap"><nav class="breadcrumb" aria-label="현재 위치"><a href="../../index.html">목차</a> / <a href="index.html">이미지 처리 기초</a></nav><article class="lesson"><h1>이진 마스크와 형태학</h1>
+<p><img alt="점과 구멍이 든 이진 마스크와 열기·닫기 결과" src="../../web/figures/08-masks.png" /></p>
+<h2>임계값과 주변 픽셀</h2>
+<p>회색 영상에서 120 이상이면 전경, 미만이면 배경으로 정해 만든 결과를 <strong>이진 마스크</strong>라고 합니다. 흰색을 전경으로 할 때 <strong>팽창</strong>은 주변에 흰색이 하나라도 있으면 흰색을 남깁니다. <strong>침식</strong>은 주변이 모두 흰색이어야 흰색을 남깁니다. 주변의 크기를 크게 하면 작은 구조에 미치는 영향도 커집니다.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>연산</th>
+<th>순서</th>
+<th>관찰할 효과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>열기</td>
+<td>침식 → 팽창</td>
+<td>작은 전경 점 제거</td>
+</tr>
+<tr>
+<td>닫기</td>
+<td>팽창 → 침식</td>
+<td>전경의 작은 구멍이나 짧은 틈 메우기</td>
+</tr>
+</tbody>
+</table>
+</div><h2>실습</h2>
+<pre><code class="language-python">from pathlib import Path
+from PIL import Image, ImageDraw, ImageFilter
+
+Path(&quot;out/image&quot;).mkdir(parents=True, exist_ok=True)
+mask = Image.new(&quot;L&quot;, (32, 24))
+draw = ImageDraw.Draw(mask)
+draw.rectangle((6, 5, 24, 18), fill=255)
+draw.point((14, 12), fill=0)
+draw.point((3, 9), fill=255)
+for name, result in [
+    (&quot;mask&quot;, mask),
+    (&quot;opened&quot;, mask.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))),
+    (&quot;closed&quot;, mask.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3))),
+]:
+    result.resize((320, 240), Image.Resampling.NEAREST).save(f&quot;out/image/{name}.png&quot;)
+</code></pre>
+<p><strong>확인 문제.</strong> 얇은 글씨를 검출할 때 큰 주변 영역으로 열기를 적용하면 어떤 문제가 생길까요?</p>
+<details><summary>풀이</summary>
+
+얇은 획이 침식에서 통째로 없어질 수 있습니다. 사라진 획은 뒤의 팽창에서 그대로 돌아오지 않으므로 획 두께를 보고 작은 영역부터 비교합니다.
+
+</details></article><nav class="sequence" aria-label="챕터 이동"><a class="button" href="07-resampling.html">← 이전 · 크기 조절과 보간</a><a class="button" href="04-detection.html">다음 → · 객체 검출과 평가</a></nav></main>
+<footer class="wrap">이미지·동영상 처리 실습</footer>
+</body>
+</html>

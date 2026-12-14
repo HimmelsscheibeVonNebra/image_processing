@@ -286,9 +286,10 @@ def main():
     foundations = sorted(FOUNDATIONS.glob("[0-9]*.md"), key=lambda p: (p.name.startswith("04-"), p.name))
     yolo = sorted(YOLO.glob("[0-9]*.md"))
     ffmpeg = sorted(FFMPEG.glob("[0-9]*.md"))
+    video = sorted(VIDEO.glob("[0-9]*.md"))
     write(ROOT / "index.html", layout("학습 목차", home(), ""))
     render(FOUNDATIONS / "README.md", chapters=foundations)
-    render(VIDEO / "README.md")
+    render(VIDEO / "README.md", chapters=video)
     old_video = FFMPEG / "00-video-basics.html"
     write(old_video, """<!doctype html>
 <html lang="ko">
@@ -304,7 +305,7 @@ def main():
     render(YOLO / "README.md")
     render(FFMPEG / "README.md")
     render(ROOT / "project.md")
-    for sequence, track in [(foundations, "이미지 처리 기초"), (yolo, "YOLO 버전별 목차"), (ffmpeg, "FFmpeg 소스 분석")]:
+    for sequence, track in [(foundations, "이미지 처리 기초"), (video, "동영상 처리 기초"), (yolo, "YOLO 버전별 목차"), (ffmpeg, "FFmpeg 소스 분석")]:
         for source in sequence:
             render(source, sequence=sequence, track=track)
 

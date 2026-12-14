@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>컨테이너, 스트림과 코덱 · 영상처리 실습</title>
+  <link rel="stylesheet" href="../../web/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">&gt;_</span>영상처리 실습</a>
+    <nav aria-label="학습 경로">
+      <a href="../../chapters/foundations/index.html">이미지 처리 기초</a>
+      <a href="../../chapters/video/index.html">동영상 처리 기초</a>
+      <a href="../../chapters/yolo/index.html">YOLO</a>
+      <a href="../../chapters/ffmpeg/index.html">FFmpeg</a>
+      <a href="../../project.html">종합 과제</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap"><nav class="breadcrumb" aria-label="현재 위치"><a href="../../index.html">목차</a> / <a href="index.html">동영상 처리 기초</a></nav><article class="lesson"><h1>컨테이너, 스트림과 코덱</h1>
+<p><img alt="동영상 컨테이너에 영상과 오디오 스트림이 함께 있는 구조" src="../../web/figures/02-video-streams.png" /></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>컨테이너</td>
+<td>스트림과 타임스탬프를 담는 파일 형식</td>
+<td>MP4, WebM</td>
+</tr>
+<tr>
+<td>스트림</td>
+<td>영상이나 소리 데이터의 흐름</td>
+<td>하나의 영상과 여러 오디오 트랙</td>
+</tr>
+<tr>
+<td>코덱</td>
+<td>영상이나 소리를 압축하고 복원하는 방식</td>
+<td>영상 H.264·VP9, 오디오 AAC·Opus</td>
+</tr>
+</tbody>
+</table>
+</div><p>같은 MP4라도 해상도, 코덱, 오디오 트랙의 수가 다를 수 있습니다. 플레이어가 컨테이너를 읽을 수 있어도 스트림의 코덱을 복원할 수 있어야 재생합니다. PNG로 프레임을 꺼낼 때는 영상 데이터를 픽셀로 복원합니다. 호환되는 컨테이너로 압축 데이터를 그대로 옮기는 작업은 <strong>스트림 복사</strong>입니다.</p>
+<h2>실습</h2>
+<pre><code class="language-sh">ffprobe -v error -show_entries format=format_name:stream=index,codec_type,codec_name,width,height \
+  -of json web/labs/sample.webm
+</code></pre>
+<p>영상 스트림과 오디오 스트림이 각각 몇 개인지 적습니다. <a href="../../examples/ffmpeg_timing_lab.sh">테스트 톤이 든 예제</a>로 만든 MP4와 비교합니다.</p>
+<p><strong>확인 문제.</strong> WebM의 확장자만 MP4로 바꾸면 H.264 영상이 될까요?</p>
+<details><summary>풀이</summary>
+
+파일 이름만 바뀝니다. 코덱을 바꾸려면 압축된 데이터를 복원하고 원하는 코덱으로 부호화해야 합니다.
+
+</details></article><nav class="sequence" aria-label="챕터 이동"><a class="button" href="01-frame-time.html">← 이전 · 프레임 번호, FPS와 시간축</a><a class="button" href="03-operations.html">다음 → · 영상 자르기, 프레임 추출, 다시 저장하기</a></nav></main>
+<footer class="wrap">이미지·동영상 처리 실습</footer>
+</body>
+</html>
