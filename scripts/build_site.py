@@ -14,6 +14,7 @@ FFMPEG = ROOT / "chapters/ffmpeg"
 IMAGE_START = "chapters/foundations/index.html"
 BEGINNER = "chapters/foundations/00-start.html"
 VIDEO_START = "chapters/ffmpeg/index.html"
+VIDEO_BEGINNER = "chapters/ffmpeg/00-video-basics.html"
 PROJECT = "project.html"
 LABS = {
     FOUNDATIONS / "01-pixels.md": ("pixels.py", "RGB와 회색조를 비교합니다. 도형의 채널 값을 바꾼 뒤 다시 실행해 보세요."),
@@ -123,7 +124,7 @@ Saved five images in out/image
     <span class="tag video">FFmpeg · C</span>
     <h2>FFmpeg 소스 분석</h2>
     <p>컨테이너와 타임스탬프를 읽고, 패킷이 디코더·필터·인코더를 거쳐 출력되는 경로를 추적합니다.</p>
-    <dl><dt>시작점</dt><dd>컨테이너, 코덱과 시간</dd>
+    <dl><dt>시작점</dt><dd><a href="{VIDEO_BEGINNER}">프레임과 FPS 입문</a> · 브라우저에서 바로 실습</dd>
       <dt>선수 지식</dt><dd>셸 명령과 파일 경로. C 예제에는 포인터·구조체, 컴파일·링크 기초</dd></dl>
     <div class="actions"><a class="button primary" href="{VIDEO_START}">FFmpeg 트랙 열기</a></div>
   </section>
@@ -137,6 +138,27 @@ Saved five images in out/image
 
 
 def browser_lab(source, prefix):
+    if source == FFMPEG / "00-video-basics.md":
+        return f"""<section id="video-basics-lab" class="browser-lab">
+      <h2>프레임 실험실</h2>
+      <canvas width="320" height="180" aria-label="프레임에 따라 오른쪽으로 이동하는 사각형"></canvas>
+      <p id="basics-summary"></p>
+      <p id="basics-status"></p>
+      <div class="lab-options">
+        <label>영상 FPS<select id="basics-fps"><option>2</option><option selected>4</option><option>8</option></select></label>
+        <label>초당 추출 수<select id="basics-sample"><option>1</option><option selected>2</option></select></label>
+      </div>
+      <div class="actions">
+        <button type="button" class="button primary" id="basics-play">재생</button>
+        <button type="button" class="button" id="basics-prev">이전 프레임</button>
+        <button type="button" class="button" id="basics-next">다음 프레임</button>
+      </div>
+      <label for="basics-seek">프레임 위치</label>
+      <input type="range" id="basics-seek" min="0" max="7" value="0">
+      <p>배경색이 있는 번호가 추출할 프레임입니다. 번호를 눌러 해당 시점으로 이동할 수 있습니다.</p>
+      <div id="basics-track" aria-label="영상의 프레임 목록" role="group"></div>
+    </section>
+    <script type="module" src="{prefix}web/labs/video-basics.js"></script>"""
     if source == FOUNDATIONS / "00-start.md":
         return f"""<section id="pixel-playground" class="browser-lab">
       <h2>픽셀 실험실</h2>

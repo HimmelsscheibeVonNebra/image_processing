@@ -19,6 +19,7 @@
 </header>
 <main class="wrap"><nav class="breadcrumb" aria-label="현재 위치"><a href="../../index.html">목차</a> / <a href="index.html">영상처리·YOLO</a></nav><article class="lesson"><h1>기하 변환과 분할</h1>
 <p><img alt="원본 좌표, 여백이 추가된 이미지, 임계값으로 얻은 마스크" src="../../web/figures/03-geometry.png" /></p>
+<p><em>가운데에서는 크기와 여백이 좌표를 바꾸고, 오른쪽에서는 임계값이 각 픽셀을 흑백으로 나눕니다.</em></p>
 <h2>핵심 이론</h2>
 <p>변환 전 좌표가 <code>(x, y)</code>라면 확대·축소와 패딩 후에는 <code>(sx*x + px, sy*y + py)</code>입니다. 역변환은 패딩을 먼저 빼고 크기 비율로 나눕니다. 영상에 회전을 적용할 경우 박스의 네 꼭짓점을 변환한 뒤 새로운 최소·최대 좌표로 축 정렬 박스를 구합니다.</p>
 <p>크기 변경, 이동, 회전은 이미지 좌표계를 바꿉니다. 검출 박스에도 같은 변환을 적용한 뒤 새 이미지 범위에 잘라야 합니다. Letterbox는 종횡비를 유지한 채 크기를 바꾸고 남는 영역을 패딩합니다. 좌표 복원에는 실제 패딩과 축별 크기 비율을 사용합니다.</p>

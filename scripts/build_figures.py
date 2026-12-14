@@ -72,6 +72,38 @@ def comparison(name, title, note, views):
     image.save(OUT / f"{name}.png")
 
 
+def first_pixels():
+    image, draw = canvas("A color image is a grid of pixels", "The top-left pixel is (0, 0). x grows right; y grows down.")
+    rows = ["........", ".rr.yyy.", ".rr.yyy.", "...b....", ".ggbbb..", ".gg....."]
+    colors = {".": "#304159", "r": "#dc4837", "y": "#edbf41", "b": "#3c76df", "g": "#37aa6e"}
+    for y, row in enumerate(rows):
+        for x, color in enumerate(row):
+            left, top = 53 + 28 * x, 82 + 28 * y
+            draw.rectangle((left, top, left + 26, top + 26), fill=colors[color])
+            if (x, y) == (1, 1):
+                draw.rectangle((left, top, left + 26, top + 26), outline="white", width=3)
+    draw.line((109, 124, 330, 124), fill=ACCENT, width=2)
+    text(draw, (348, 123), "Pixel (1, 1)  |  RGB (220, 72, 55)", 23, anchor="lm")
+    for i, (channel, value, color) in enumerate([("R", 220, "#dc4837"), ("G", 72, "#37aa6e"), ("B", 55, "#3c76df")]):
+        y = 153 + i * 30
+        text(draw, (348, y), channel, 18)
+        draw.rectangle((375, y + 4, 375 + value, y + 18), fill=color)
+        text(draw, (608, y), str(value), 16, MUTED)
+    image.save(OUT / "00-start.png")
+
+
+def first_video():
+    image, draw = canvas("Frames, time, and sampling", "Green outlines mark the frames kept when sampling at 1 FPS.")
+    for index in range(4):
+        x = 35 + index * 212
+        draw.rounded_rectangle((x, 88, x + 190, 199), 8, fill="#e5eef8",
+                               outline=ACCENT if index % 2 == 0 else "#9eafc3", width=3)
+        left = x + 15 + index * 38
+        draw.rectangle((left, 144, left + 26, 170), fill=ACCENT)
+        text(draw, (x, 216), f"Frame {index + 1}  |  {index / 2 :g} s", 16, MUTED)
+    image.save(OUT / "00-video-basics.png")
+
+
 def foundations():
     y, x = np.mgrid[:96, :160]
     rgb = np.stack((x, 2 * y, np.full_like(x, 60)), axis=-1).astype(np.uint8)
@@ -121,6 +153,8 @@ def foundations():
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
+    first_pixels()
+    first_video()
     foundations()
     for name, stages in DIAGRAMS.items():
         flow(name, stages)

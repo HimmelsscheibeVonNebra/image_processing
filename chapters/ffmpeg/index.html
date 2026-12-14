@@ -18,16 +18,13 @@
   </div>
 </header>
 <main class="wrap"><nav class="breadcrumb" aria-label="현재 위치"><a href="../../index.html">목차</a></nav><article class="lesson"><h1>FFmpeg 소스 분석 트랙</h1>
-<p><strong>선수 지식</strong>은 셸 명령과 파일 경로, C의 포인터·구조체, 컴파일과 링크의 기초입니다. 첫 CLI 실습은 C 개발 환경 없이 시작할 수 있습니다. C 예제를 빌드할 때는 컴파일러, <code>pkg-config</code>, libavformat·libavcodec·libavutil 개발 헤더가 필요합니다.</p>
+<p>동영상이 처음이라면 <a href="00-video-basics.html">처음 배우는 동영상 처리</a>에서 프레임, FPS, 해상도부터 실습합니다. 입문은 설치나 코딩 없이 진행할 수 있습니다.</p>
+<p>소스 분석의 <strong>선수 지식</strong>은 셸 명령과 파일 경로, C의 포인터·구조체, 컴파일과 링크의 기초입니다. 첫 CLI 실습은 C 개발 환경 없이 시작할 수 있습니다. C 예제를 빌드할 때는 컴파일러, <code>pkg-config</code>, libavformat·libavcodec·libavutil 개발 헤더가 필요합니다.</p>
 <ol>
 <li><a href="01-container.html">컨테이너, 코덱과 시간</a>에서 <code>ffprobe</code>로 스트림과 패킷을 확인합니다.</li>
 <li><a href="02-decode.html">패킷을 프레임으로 디코딩하기</a>에서 <code>AVPacket</code>과 <code>AVFrame</code>을 읽고 C 예제를 빌드합니다.</li>
-<li>
-<p><a href="03-filters.html">필터 그래프와 다시 쓰기</a>에서 프레임이 필터, 인코더, 먹서를 통과하는 경로를 추적합니다.</p>
-</li>
-<li>
-<p><a href="04-source-trace.html">FFmpeg 소스 추적</a>에서 MP4/MOV 디먹서와 디코더의 호출 경로, 버퍼 소유권, 픽셀 플레인을 살펴봅니다.</p>
-</li>
+<li><a href="03-filters.html">필터 그래프와 다시 쓰기</a>에서 프레임이 필터, 인코더, 먹서를 통과하는 경로를 추적합니다.</li>
+<li><a href="04-source-trace.html">FFmpeg 소스 추적</a>에서 MP4/MOV 디먹서와 디코더의 호출 경로, 버퍼 소유권, 픽셀 플레인을 살펴봅니다.</li>
 <li><a href="05-timestamps.html">시간축과 오디오 싱크</a>에서 B 프레임, FPS 필터와 영상·오디오의 구간을 검증합니다.</li>
 </ol>
 <p>첫 실습은 저장소 루트에서 <code>sh examples/ffmpeg_lab.sh</code>를 실행합니다. 필터에 입력되는 픽셀과 박스 좌표가 궁금하면 <a href="../foundations/index.html">영상처리 기초</a>를 함께 참고합니다.</p>
