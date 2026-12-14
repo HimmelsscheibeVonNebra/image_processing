@@ -21,6 +21,10 @@
 </header>
 <main class="wrap"><nav class="breadcrumb" aria-label="현재 위치"><a href="../../index.html">목차</a> / <a href="index.html">이미지 처리 기초</a></nav><article class="lesson"><h1>크기 조절과 보간</h1>
 <p><img alt="미세한 줄무늬 원본, 최근접 축소, 영역 평균 축소" src="../../web/figures/07-resampling.png" /></p>
+<h2>기술이 시작된 이야기</h2>
+<p><strong>섀넌이 생각한 표본 사이의 정보</strong></p>
+<p>클로드 섀넌은 1949년 논문에서 주파수 범위가 제한된 신호를 일정한 조건의 표본으로 나타낼 수 있음을 설명했습니다. 영상 크기를 줄이는 실습에서도 촘촘한 줄무늬를 먼 간격으로 읽으면 원래 무늬를 구분하기 어려워집니다. 픽셀을 몇 개만 골랐을 때와 주변을 평균한 뒤 줄였을 때를 비교하면 표본을 고르기 전에 어떤 처리가 필요한지 드러납니다.</p>
+<p><a href="https://www.math.unl.edu/~bdeng1/Teaching/math943/Topics/Genetics/Shannon1949.pdf">섀넌의 Communication in the Presence of Noise</a></p>
 <h2>새 픽셀의 값을 고르는 방법</h2>
 <p>이미지를 확대하면 출력 모눈의 좌표가 원본 픽셀 사이에 놓입니다. <strong>최근접 보간</strong>은 가장 가까운 픽셀을 복사합니다. 한 줄에서 두 픽셀이 20과 100이고 새 위치가 한가운데라면 <strong>선형 보간</strong>은 60을 만듭니다. 2차원에서는 주변 네 점을 고려하는 <strong>쌍선형 보간</strong>을 쓸 수 있습니다.</p>
 <p>클래스 ID 마스크에는 최근접 보간이 적합합니다. 배경 ID 0과 전경 ID 2 사이에 값 1을 만들면 데이터에 없던 클래스가 생길 수 있습니다.</p>

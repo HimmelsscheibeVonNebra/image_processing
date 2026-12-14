@@ -48,6 +48,10 @@
 </tbody>
 </table>
 </div><p>같은 MP4라도 해상도, 코덱, 오디오 트랙의 수가 다를 수 있습니다. 플레이어가 컨테이너를 읽을 수 있어도 스트림의 코덱을 복원할 수 있어야 재생합니다. PNG로 프레임을 꺼낼 때는 영상 데이터를 픽셀로 복원합니다. 호환되는 컨테이너로 압축 데이터를 그대로 옮기는 작업은 <strong>스트림 복사</strong>입니다.</p>
+<h2>기술이 시작된 이야기</h2>
+<p><strong>키아릴리오네와 CD에서 시작한 MPEG의 질문</strong></p>
+<p>레오나르도 키아릴리오네가 1988년 시작한 MPEG 작업의 초기 과제는 CD 수준의 읽기 속도로 움직이는 영상을 다루는 것이었습니다. 제한된 공간과 전송량 속에서 이미지와 소리를 함께 다루려면 압축 방식과 데이터 배치를 생각해야 합니다. 실습에서 파일을 열어 영상과 오디오가 몇 개의 스트림으로 나타나는지 읽어 봅니다.</p>
+<p><a href="https://www.chiariglione.org/public-life/media/leonardo_ieee/prof.htm">키아릴리오네가 소개한 MPEG의 출발점</a></p>
 <h2>실습</h2>
 <pre><code class="language-sh">ffprobe -v error -show_entries format=format_name:stream=index,codec_type,codec_name,width,height \
   -of json web/labs/sample.webm

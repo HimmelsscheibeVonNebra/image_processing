@@ -21,6 +21,10 @@
 </header>
 <main class="wrap"><nav class="breadcrumb" aria-label="현재 위치"><a href="../../index.html">목차</a> / <a href="index.html">동영상 처리 기초</a></nav><article class="lesson"><h1>프레임 번호, FPS와 시간축</h1>
 <p><img alt="일정한 간격과 불규칙한 간격으로 표시되는 프레임" src="../../web/figures/01-video-frame-time.png" /></p>
+<h2>기술이 시작된 이야기</h2>
+<p><strong>마레가 감광판에 한 초를 나눠 담은 방법</strong></p>
+<p>생리학자 에티엔쥘 마레는 움직임을 연구하기 위해 1882년 한 장의 감광판에 초당 12장의 연속 사진을 기록하는 장치를 만들었습니다. 표본 사이 간격은 약 0.083초입니다. 두 표본 사이에 아주 짧은 동작이 일어나면 사진에 남을지 생각해 보고, 프레임 실험실의 2 FPS와 8 FPS를 비교합니다.</p>
+<p><a href="https://artsandculture.google.com/asset/chronophotographic-gun-%C3%89tienne-jules-marey-otto-lund/KAFgqcxSaDadqw?hl=en">프랑스 공예박물관의 연속 촬영 장치</a></p>
 <h2>일정한 간격에서 시간을 구하기</h2>
 <p>4 FPS의 프레임 간격은 0.25초입니다. 시작 시각이 0이고 번호를 0부터 센다면 k번 프레임은 k ÷ FPS초에 시작합니다. 8장의 시작은 0초부터 1.75초까지이며, 마지막 장을 0.25초간 표시하므로 전체 길이는 2초입니다.</p>
 <p>프레임 간격이 달라지는 영상에서는 같은 계산으로 구할 수 없습니다. 세 장이 각각 0초, 0.1초, 0.4초에 표시된다면 두 번째와 세 번째의 간격은 0.3초입니다. 평균 FPS만으로는 표시 시각을 복원할 수 없어 각 프레임의 타임스탬프를 읽습니다.</p>
