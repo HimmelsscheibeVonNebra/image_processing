@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FFmpeg 시간축 분석 · PTS, DTS와 오디오 싱크 · 영상처리 실습</title>
+  <link rel="stylesheet" href="../../web/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">&gt;_</span>영상처리 실습</a>
+    <nav aria-label="학습 경로">
+      <a href="../../chapters/foundations/index.html">영상처리·YOLO</a>
+      <a href="../../chapters/ffmpeg/index.html">FFmpeg 소스 분석</a>
+      <a href="../../project.html">종합 과제</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap"><nav class="breadcrumb" aria-label="현재 위치"><a href="../../index.html">목차</a> / <a href="index.html">FFmpeg 소스 분석</a></nav><article class="lesson"><h1>FFmpeg 시간축 분석 · PTS, DTS와 오디오 싱크</h1>
+<p><img alt="원본 시간 구간을 결과 영상 0초부터 재배치하는 흐름" src="../../web/figures/05-timestamps.png" /></p>
+<h2>표시 시각과 디코딩 시각</h2>
+<p>B 프레임은 표시 순서에서 뒤에 있는 프레임을 참조할 수 있습니다. 그래서 압축 패킷을 읽는 순서에서 PTS가 앞뒤로 움직여도 DTS 순서는 유지될 수 있습니다. 디코딩된 프레임의 표시 순서는 패킷을 읽은 순서와 다를 수 있습니다.</p>
+<p>타임스탬프는 단위와 함께 읽습니다. PTS가 9000이고 time base가 <code>1/90000</code>이면 0.1초입니다. 같은 시각을 <code>1/1000</code> 단위로 표현하면 100입니다. 실제 소스에서는 <code>av_rescale_q</code>로 정수 타임스탬프를 두 유리수 단위 사이에서 바꿉니다. 누락된 값인 <code>AV_NOPTS_VALUE</code>는 0초로 처리하지 않습니다.</p>
+<p><a href="https://github.com/FFmpeg/FFmpeg/blob/n6.1.1/libavutil/mathematics.h">타임스탬프 수학 함수</a></p>
+<h2>프레임률 필터의 결정 지점</h2>
+<p><code>libavfilter/vf_fps.c</code>의 <code>read_frame</code>에서 입력 PTS가 출력 time base로 변환되는 지점을 찾습니다. <code>write_frame</code>은 버퍼에 든 두 번째 프레임의 PTS가 다음 출력 위치에 도달했는지 확인합니다. 도달했다면 오래된 프레임을 버릴 수 있고, 도달하지 않았다면 첫 프레임의 복제본을 다음 출력 시각에 보냅니다. <code>next_pts</code>, 버퍼 점유, EOF 시각을 기록하면 어느 프레임이 생략되거나 반복되는지 설명할 수 있습니다.</p>
+<p><a href="https://github.com/FFmpeg/FFmpeg/blob/n6.1.1/libavfilter/vf_fps.c">FPS 필터 소스</a> · <a href="https://ffmpeg.org/ffmpeg-filters.html#fps">FFmpeg 필터 문서</a></p>
+<h2>YOLO 결과 영상의 오디오 기준</h2>
+<p>원본에서 시작 시간 <code>S</code>부터 초당 <code>F</code>프레임을 추출해 실제 <code>N</code>장을 얻었다면, 결과 클립은 0초부터 <code>N/F</code>초까지 재생됩니다. 예를 들어 0.5초에서 2fps로 추출한 3프레임이면, 원본 오디오의 0.5초부터 2.0초까지를 결과 영상의 0초부터 1.5초까지에 놓습니다. 원본의 첫 번째 오디오 트랙을 AAC로 저장하며, 원본에 오디오가 없으면 비디오만 들어갑니다.</p>
+<p><a href="../../web/labs/worker.js">브라우저 실습 구현</a>에서 다음 세 지점을 읽습니다.</p>
+<ol>
+<li><code>-ss S -i 원본</code>은 원본의 오디오를 읽는 입력에 시작 시간을 적용합니다.</li>
+<li><code>-map 0:v:0 -map 1:a:0?</code>는 주석이 그려진 첫 입력의 영상과 두 번째 입력의 첫 오디오를 고릅니다. <code>?</code>는 오디오가 없는 경우도 허용합니다.</li>
+<li><code>-t N/F</code>는 결과의 구간 길이를 제한합니다. 입력 길이보다 짧은 오디오 트랙은 먼저 끝날 수 있습니다.</li>
+</ol>
+<p><a href="https://ffmpeg.org/ffmpeg.html">FFmpeg 옵션과 스트림 선택 문서</a></p>
+<h2>실행 실습</h2>
+<p>저장소 루트에서 <a href="../../examples/ffmpeg_timing_lab.sh">타임스탬프 예제</a>를 실행합니다. H.264 인코더 <code>libx264</code>가 들어 있는 FFmpeg가 필요합니다.</p>
+<pre><code class="language-sh">sh examples/ffmpeg_timing_lab.sh
+</code></pre>
+<ul>
+<li><code>out/ffmpeg-timing/packets.csv</code>의 PTS·DTS를 비교하고 순서가 갈리는 줄을 표시합니다.</li>
+<li><code>frames.csv</code>에서 표시 시각이 증가하는 순서와 B 프레임을 찾습니다.</li>
+<li><code>clip.mp4</code>의 영상·오디오 길이를 <code>streams.json</code>에서 확인합니다. 스크립트의 시작점을 바꾸고 원본의 다른 구간이 들어가는지 비교합니다.</li>
+</ul></article><nav class="sequence" aria-label="챕터 이동"><a class="button" href="04-source-trace.html">← 이전 · FFmpeg 소스 추적 · 바이트에서 픽셀까지</a></nav></main>
+<footer class="wrap">영상처리·YOLO와 FFmpeg 소스 분석</footer>
+</body>
+</html>

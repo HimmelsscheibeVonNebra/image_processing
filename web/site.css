@@ -111,3 +111,24 @@ footer { padding: 1rem 0 2rem; color: var(--muted); font-size: .85rem; }
 .lab-options input { display: block; width: 8rem; padding: .3rem .55rem; margin-top: .25rem; font: inherit; }
 
 .lab-video.detect-video { width: min(100%, 640px); }
+
+.pixel-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  width: min(100%, 380px);
+  gap: 2px;
+}
+.pixel-grid button {
+  aspect-ratio: 1;
+  border: 2px solid transparent;
+  border-radius: 3px;
+  padding: 0;
+}
+.pixel-grid button[aria-pressed="true"] {
+  border-color: white;
+  box-shadow: 0 0 0 2px #172638;
+  z-index: 1;
+}
+.pixel-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
+.pixel-controls > label { display: inline; }
+#pixel-readout { font-family: ui-monospace, monospace; }

@@ -27,6 +27,8 @@ DIAGRAMS = {
     "14-yolo26": ("Input tensor", "End-to-end prediction", "Detections"),
     "01-container": ("Container", "Demux by stream", "Compressed packets"),
     "02-decode": ("AVPacket", "Decoder + buffer", "AVFrame"),
+    "04-source-trace": ("Container I/O", "Demux + decode", "Pixel planes + stride"),
+    "05-timestamps": ("Original: S to S + N/F", "Shift both streams", "Clip: 0 to N/F"),
     "03-filters": ("Decoded frames", "Scale + fps", "Encode + mux"),
 }
 

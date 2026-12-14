@@ -6,6 +6,9 @@
 2. [패킷을 프레임으로 디코딩하기](02-decode.md)에서 `AVPacket`과 `AVFrame`을 읽고 C 예제를 빌드합니다.
 3. [필터 그래프와 다시 쓰기](03-filters.md)에서 프레임이 필터, 인코더, 먹서를 통과하는 경로를 추적합니다.
 
+4. [FFmpeg 소스 추적](04-source-trace.md)에서 MP4/MOV 디먹서와 디코더의 호출 경로, 버퍼 소유권, 픽셀 플레인을 살펴봅니다.
+5. [시간축과 오디오 싱크](05-timestamps.md)에서 B 프레임, FPS 필터와 영상·오디오의 구간을 검증합니다.
+
 첫 실습은 저장소 루트에서 `sh examples/ffmpeg_lab.sh`를 실행합니다. 필터에 입력되는 픽셀과 박스 좌표가 궁금하면 [영상처리 기초](../foundations/README.md)를 함께 참고합니다.
 
 [FFmpeg CLI 예제](../../examples/ffmpeg_lab.sh)

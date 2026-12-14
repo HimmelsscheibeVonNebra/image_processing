@@ -12,6 +12,7 @@ FOUNDATIONS = ROOT / "chapters/foundations"
 YOLO = ROOT / "chapters/yolo"
 FFMPEG = ROOT / "chapters/ffmpeg"
 IMAGE_START = "chapters/foundations/index.html"
+BEGINNER = "chapters/foundations/00-start.html"
 VIDEO_START = "chapters/ffmpeg/index.html"
 PROJECT = "project.html"
 LABS = {
@@ -94,7 +95,7 @@ def home():
     <h1 id="title">영상처리 실습</h1>
     <p class="lead">픽셀을 처리하고 YOLO로 물체를 검출합니다. FFmpeg 소스를 따라가며 동영상이 프레임으로 바뀌는 과정도 살펴봅니다.</p>
     <div class="actions">
-      <a class="button primary" href="chapters/foundations/01-pixels.html#browser-lab">영상처리 실습 시작</a>
+      <a class="button primary" href="{BEGINNER}">처음 배우는 이미지 처리</a>
       <a class="button" href="chapters/ffmpeg/01-container.html#browser-lab">프레임 추출 실습</a>
       <a class="button" href="chapters/ffmpeg/01-container.html?sample=objects#browser-lab">YOLO 객체 검출 실습</a>
     </div>
@@ -113,8 +114,8 @@ Saved five images in out/image
     <span class="tag">Python · NumPy</span>
     <h2>영상처리·YOLO</h2>
     <p>픽셀·색 공간, 필터·에지, 기하 변환, 주파수 영역, IoU·NMS를 익히고 YOLO를 버전별로 비교합니다.</p>
-    <dl><dt>시작점</dt><dd>픽셀, 색 공간과 표본화</dd>
-      <dt>선수 지식</dt><dd>Python 변수·함수·반복문, 리스트 인덱싱, 터미널 사용</dd></dl>
+    <dl><dt>시작점</dt><dd><a href="{BEGINNER}">픽셀과 밝기 입문</a> · 브라우저에서 바로 실습</dd>
+      <dt>선수 지식</dt><dd>입문 실습은 누구나 시작할 수 있습니다. 이후 Python 예제에서 배열을 다룹니다.</dd></dl>
     <div class="actions"><a class="button primary" href="{IMAGE_START}">영상처리 트랙 열기</a>
       <a class="button" href="chapters/yolo/index.html">YOLO 버전별 목차</a></div>
   </section>
@@ -136,6 +137,20 @@ Saved five images in out/image
 
 
 def browser_lab(source, prefix):
+    if source == FOUNDATIONS / "00-start.md":
+        return f"""<section id="pixel-playground" class="browser-lab">
+      <h2>픽셀 실험실</h2>
+      <p>칸을 누르거나 방향키로 이동해 좌표와 RGB를 확인하세요.</p>
+      <div class="pixel-grid" role="group" aria-label="가로 8칸 세로 6칸 픽셀 이미지"></div>
+      <p id="pixel-readout" role="status"></p>
+      <div class="pixel-controls">
+        <label for="pixel-brightness">밝기 <output id="pixel-level" for="pixel-brightness">0</output></label>
+        <input type="range" id="pixel-brightness" min="-100" max="100" value="0">
+        <label><input type="checkbox" id="pixel-gray"> 회색조</label>
+        <button type="button" class="button" id="pixel-reset">원래 색으로</button>
+      </div>
+    </section>
+    <script type="module" src="{prefix}web/labs/pixel-grid.js"></script>"""
     if source not in LABS:
         return ""
     filename, prompt = LABS[source]
