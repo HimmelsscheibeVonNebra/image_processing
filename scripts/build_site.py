@@ -102,6 +102,7 @@ def home():
     <div class="actions">
       <a class="button primary" href="{IMAGE_START}">이미지 처리 기초</a>
       <a class="button" href="{VIDEO_START}">동영상 처리 기초</a>
+      <a class="button" href="#discussion">토론</a>
     </div>
   </div>
   <div class="terminal">
@@ -151,6 +152,16 @@ Saved five images in out/image
   <h2>동영상 객체 검출 프로젝트</h2>
   <p>FFmpeg로 추출한 동일 프레임에서 YOLO 두 버전의 정확도와 지연 시간을 비교합니다.</p>
   <a href="{PROJECT}">과제 안내 →</a>
+</section>
+<section class="project" id="discussion" aria-labelledby="discussion-title">
+  <h2 id="discussion-title">프로젝트 토론</h2>
+  <p><a href="https://github.com/HimmelsscheibeVonNebra/image_processing/discussions">GitHub에서 토론 보기</a></p>
+  <script src="https://giscus.app/client.js"
+          data-repo="HimmelsscheibeVonNebra/image_processing" data-repo-id="R_kgDOWRkL-w"
+          data-category="Announcements" data-category-id="DIC_kwDOWRkL-84DNjU1"
+          data-mapping="specific" data-term="Project discussion" data-strict="1"
+          data-theme="light" data-lang="ko" data-loading="lazy"
+          crossorigin="anonymous" async></script>
 </section>
 </main>"""
 
