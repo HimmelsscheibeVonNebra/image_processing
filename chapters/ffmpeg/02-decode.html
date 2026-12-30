@@ -23,7 +23,9 @@
 <p><img alt="압축 AVPacket이 디코더 버퍼를 거쳐 AVFrame으로 나오는 과정" src="../../web/figures/02-decode.png" /></p>
 <h2>핵심 이론</h2>
 <p><code>avcodec_receive_frame</code>에 나타나는 <code>EAGAIN</code>은 입력을 더 공급해야 한다는 신호입니다. 입력이 끝나면 NULL 패킷으로 남은 출력을 비우고 EOF까지 읽습니다. 픽셀 행을 복사할 때는 너비 대신 <code>linesize</code>가 알려 주는 실제 행 간격을 확인합니다.</p>
+<p><img alt="av_read_frame, avcodec_send_packet, avcodec_receive_frame 호출이 EAGAIN과 EOF 반환값에 따라 이어지는 예제의 디코딩 루프" src="../../web/figures/02-decode-2.png" /></p>
 <p><code>AVPacket</code>에는 압축된 데이터가, <code>AVFrame</code>에는 디코딩된 픽셀과 레이아웃 정보가 들어갑니다. 지연 디코딩이 있으면 패킷 한 개마다 프레임 한 개를 얻는다는 가정이 성립하지 않습니다. 예제는 패킷을 보낸 뒤 더 꺼낼 프레임이 없을 때까지 수신하고, 입력 EOF에서는 NULL 패킷으로 디코더를 비웁니다.</p>
+<p><img alt="프레임 두 장을 붙잡아 두는 디코더에 패킷 여섯 개를 보냈을 때 처음 두 번은 프레임이 없고 NULL 패킷 뒤에 남은 두 장이 나오는 예" src="../../web/figures/02-decode-3.png" /></p>
 <h2>소스 읽기</h2>
 <p><code>libavcodec/decode.c</code>에서 <code>avcodec_send_packet</code>과 <code>avcodec_receive_frame</code>을 찾고, <code>libavutil/frame.h</code>에서 <code>data[]</code>, <code>linesize[]</code>와 픽셀 포맷 필드를 읽습니다. 강의에서 읽는 소스는 설치된 <code>ffmpeg -version</code>과 맞는 릴리스 태그를 사용합니다.</p>
 <h2>예제 작성</h2>

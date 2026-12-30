@@ -23,10 +23,12 @@
 <p><img alt="입력 이미지와 라벨부터 모델 내보내기까지의 과정" src="../../web/figures/05-yolov5.png" /></p>
 <h2>핵심 이론</h2>
 <p>검출 라벨의 가로 중심은 <code>(x1+x2)/(2W)</code>, 높이는 <code>(y2-y1)/H</code>입니다. 세로 중심과 폭도 같은 방식으로 계산합니다. 원본에 좌표를 주석한 뒤 런타임에서 padding을 했다면, 평가 좌표를 원본으로 복원하는 단계도 확인합니다.</p>
+<p><img alt="128×64 이미지를 640×640 입력으로 padding할 때 상자 좌표가 바뀌고 다시 원본 좌표로 복원되는 계산" src="../../web/figures/05-yolov5-2.png" /></p>
 <h2>학습 목표</h2>
 <p>Ultralytics 공개 구현을 기준으로 데이터 YAML, 정규화된 검출 라벨, 검증 결과, 모델 내보내기 경로를 추적한다.</p>
 <h2>실습</h2>
 <p>128×64 이미지의 xyxy 상자 (16, 8, 64, 40)를 정규화된 중심·폭·높이로 변환하고 역변환한다. 계산 과정이나 실행 환경, 관찰 결과를 실습 기록에 남긴다.</p>
+<p><img alt="128×64 이미지의 xyxy 상자 (16, 8, 64, 40)를 정규화된 중심·폭·높이로 바꾸고 되돌리는 계산" src="../../web/figures/05-yolov5-3.png" /></p>
 <h2>확인 문제</h2>
 <p>좌표를 원본 이미지와 letterbox 입력 중 어느 크기로 정규화해야 하는가?</p>
 <p><a href="https://github.com/ultralytics/yolov5">원 논문 또는 공식 구현</a> · <a href="../foundations/04-detection.html">검출 공통 실습</a></p></article><nav class="sequence" aria-label="챕터 이동"><a class="button" href="04-yolov4.html">← 이전 · YOLOv4 · CSPDarknet53과 학습 기법</a><a class="button" href="06-yolov6.html">다음 → · YOLOv6 · 산업용 추론과 재매개변수화</a></nav></main>

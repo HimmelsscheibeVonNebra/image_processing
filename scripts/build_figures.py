@@ -223,3 +223,7 @@ if __name__ == "__main__":
     video_clip()
     for name, stages in DIAGRAMS.items():
         flow(name, stages)
+    # 장마다 두 장씩 더 싣는 보강 그림 (<그림 이름>-2.png, -3.png)
+    import figures_foundations, figures_video, figures_yolo_a, figures_yolo_b
+    for module in (figures_foundations, figures_video, figures_yolo_a, figures_yolo_b):
+        module.build()

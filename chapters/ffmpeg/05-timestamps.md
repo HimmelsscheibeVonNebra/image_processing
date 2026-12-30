@@ -6,7 +6,11 @@
 
 B 프레임은 표시 순서에서 뒤에 있는 프레임을 참조할 수 있습니다. 그래서 압축 패킷을 읽는 순서에서 PTS가 앞뒤로 움직여도 DTS 순서는 유지될 수 있습니다. 디코딩된 프레임의 표시 순서는 패킷을 읽은 순서와 다를 수 있습니다.
 
+![예제 영상의 패킷 순서 I P B B P B B와 표시 순서 I B B P B B P를 PTS·DTS 값과 함께 이은 그림](../../web/figures/05-timestamps-2.png)
+
 타임스탬프는 단위와 함께 읽습니다. PTS가 9000이고 time base가 `1/90000`이면 0.1초입니다. 같은 시각을 `1/1000` 단위로 표현하면 100입니다. 실제 소스에서는 `av_rescale_q`로 정수 타임스탬프를 두 유리수 단위 사이에서 바꿉니다. 누락된 값인 `AV_NOPTS_VALUE`는 0초로 처리하지 않습니다.
+
+![0.1초가 time base 1/90000에서는 9000, 1/1000에서는 100으로 표현되는 두 눈금자](../../web/figures/05-timestamps-3.png)
 
 [타임스탬프 수학 함수](https://github.com/FFmpeg/FFmpeg/blob/n6.1.1/libavutil/mathematics.h)
 

@@ -27,6 +27,7 @@
 <p><a href="https://citeseerx.ist.psu.edu/document?doi=85749ed5e89ce5b2d1d7490ab442da1bf11b18e5&amp;repid=rep1&amp;type=pdf">장 세라의 수학적 형태학 탄생 회고</a></p>
 <h2>임계값과 주변 픽셀</h2>
 <p>회색 영상에서 120 이상이면 전경, 미만이면 배경으로 정해 만든 결과를 <strong>이진 마스크</strong>라고 합니다. 흰색을 전경으로 할 때 <strong>팽창</strong>은 주변에 흰색이 하나라도 있으면 흰색을 남깁니다. <strong>침식</strong>은 주변이 모두 흰색이어야 흰색을 남깁니다. 주변의 크기를 크게 하면 작은 구조에 미치는 영향도 커집니다.</p>
+<p><img alt="3×3 창으로 침식과 팽창을 적용한 모눈. 침식으로 사라진 칸과 팽창으로 늘어난 칸을 색으로 표시했습니다" src="../../web/figures/08-masks-2.png" /></p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
 <tr>
@@ -48,7 +49,8 @@
 </tr>
 </tbody>
 </table>
-</div><h2>실습</h2>
+</div><p><img alt="두께 1, 3, 5픽셀 획에 3×3과 5×5 열기를 적용한 결과. 창보다 얇은 획이 사라집니다" src="../../web/figures/08-masks-3.png" /></p>
+<h2>실습</h2>
 <pre><code class="language-python">from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 

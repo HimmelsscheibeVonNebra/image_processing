@@ -25,8 +25,10 @@
 <p>Stride가 8인 경로에서 16픽셀 물체는 특징 맵에서 약 두 칸 너비이고, stride 32에서는 반 칸에 해당합니다. 해상도가 큰 특징 맵은 위치를 더 세밀하게 구분하는 데 도움이 되지만 처리할 위치 수도 늘어납니다.</p>
 <h2>학습 목표</h2>
 <p>Darknet-53과 여러 해상도의 특징을 사용한다. 입력이 416×416이면 stride 8·16·32의 격자는 각각 52·26·13칸이다.</p>
+<p><img alt="416×416 입력 위에 축척을 맞춰 그린 52·26·13칸 격자와 같은 32픽셀 물체가 덮는 셀 수" src="../../web/figures/03-yolov3-2.png" /></p>
 <h2>실습</h2>
 <p>크기가 12, 32, 160픽셀인 물체가 각 stride에서 몇 셀을 덮는지 계산한다. 계산 과정이나 실행 환경, 관찰 결과를 실습 기록에 남긴다.</p>
+<p><img alt="12·32·160픽셀 물체가 stride 8·16·32에서 차지하는 셀 너비를 격자 위에 그린 아홉 가지 경우" src="../../web/figures/03-yolov3-3.png" /></p>
 <h2>확인 문제</h2>
 <p>작은 물체 검출에 세밀한 특징 맵이 도움이 되는 이유는 무엇인가?</p>
 <p><a href="https://arxiv.org/abs/1804.02767">원 논문 또는 공식 구현</a> · <a href="../foundations/04-detection.html">검출 공통 실습</a></p></article><nav class="sequence" aria-label="챕터 이동"><a class="button" href="02-yolov2.html">← 이전 · YOLOv2 · 앵커와 다중 해상도 학습</a><a class="button" href="04-yolov4.html">다음 → · YOLOv4 · CSPDarknet53과 학습 기법</a></nav></main>

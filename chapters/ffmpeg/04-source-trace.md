@@ -6,6 +6,8 @@
 
 이 장의 소스 읽기 기준은 FFmpeg `n6.1.1`입니다. `avformat_open_input` 호출부터 시작해 `libavformat/demux.c`에서 컨텍스트, 입력 형식 결정, 헤더 읽기를 구분합니다. `AVIOContext`는 파일이나 프로토콜에서 바이트를 읽는 계층입니다. 그 위의 디먹서는 컨테이너 헤더와 스트림 구조를 해석합니다. MP4/MOV라면 `libavformat/mov.c`의 `mov_read_header`, `mov_read_packet`을 따라갑니다.
 
+![AVIOContext, AVFormatContext와 AVStream, AVPacket, AVCodecContext가 각각 맡는 상태와 그 사이를 잇는 함수](../../web/figures/04-source-trace-3.png)
+
 | 읽을 지점 | 관찰할 상태 |
 |---|---|
 | `avformat_open_input` 전후 | 어떤 입력 형식이 선택됐는지, 스트림이 몇 개 발견됐는지 |
@@ -32,6 +34,8 @@
 ## 3. 프레임 메모리 읽기
 
 `AVFrame.data[]`는 플레인별 시작 주소이고 `linesize[]`는 다음 행으로 이동하는 바이트 간격입니다. 정렬 때문에 픽셀 너비보다 길 수 있고, 뒤집힌 레이아웃에서는 음수일 수 있습니다. 예를 들어 8비트 `yuv420p`의 Y 플레인은 각 픽셀의 밝기 성분을 갖지만, U·V 플레인은 가로·세로 해상도가 더 낮습니다. RGB 그림을 출력하려면 색 변환도 필요합니다.
+
+![160×120 yuv420p 프레임의 Y 플레인과 가로·세로가 절반인 U·V 플레인, 그리고 너비와 linesize의 차이인 정렬 여백](../../web/figures/04-source-trace-2.png)
 
 [프레임 API](https://github.com/FFmpeg/FFmpeg/blob/n6.1.1/libavutil/frame.h) · [픽셀 변환 라이브러리](https://github.com/FFmpeg/FFmpeg/tree/n6.1.1/libswscale)
 

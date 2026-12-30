@@ -23,8 +23,10 @@
 <p><img alt="Conv와 BatchNorm을 하나의 합성곱으로 결합하는 개념" src="../../web/figures/06-yolov6.png" /></p>
 <h2>핵심 이론</h2>
 <p>추론 단계에서 BatchNorm의 평균 <code>μ</code>와 분산 <code>σ²</code>는 고정됩니다. 채널별 배율을 <code>a = γ / sqrt(σ² + ε)</code>라 두면 합쳐진 가중치는 <code>aW</code>, 편향은 <code>a(b − μ) + β</code>입니다. 활성화가 두 연산 사이에 있으면 이 식으로 합칠 수 없습니다.</p>
+<p><img alt="작은 1채널 합성곱과 BatchNorm의 수치 예에서 합쳐진 가중치와 편향을 구하고 두 경로의 출력이 일치함을 보인 표" src="../../web/figures/06-yolov6-2.png" /></p>
 <h2>학습 목표</h2>
 <p>EfficientRep 등 추론 효율을 고려한 설계를 살펴본다. 재매개변수화 블록은 조건이 맞는 학습 분기를 배포 시 하나로 합친다.</p>
+<p><img alt="3×3 분기, 1×1 분기, 항등 분기의 커널을 더해 하나의 3×3 커널로 합치는 수치 예" src="../../web/figures/06-yolov6-3.png" /></p>
 <h2>실습</h2>
 <p>추론 모드에서 Conv 뒤 BatchNorm을 합성하는 수식을 유도하고 두 출력의 최대 오차를 기록한다. 계산 과정이나 실행 환경, 관찰 결과를 실습 기록에 남긴다.</p>
 <h2>확인 문제</h2>

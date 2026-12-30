@@ -6,7 +6,11 @@
 
 `avcodec_receive_frame`에 나타나는 `EAGAIN`은 입력을 더 공급해야 한다는 신호입니다. 입력이 끝나면 NULL 패킷으로 남은 출력을 비우고 EOF까지 읽습니다. 픽셀 행을 복사할 때는 너비 대신 `linesize`가 알려 주는 실제 행 간격을 확인합니다.
 
+![av_read_frame, avcodec_send_packet, avcodec_receive_frame 호출이 EAGAIN과 EOF 반환값에 따라 이어지는 예제의 디코딩 루프](../../web/figures/02-decode-2.png)
+
 `AVPacket`에는 압축된 데이터가, `AVFrame`에는 디코딩된 픽셀과 레이아웃 정보가 들어갑니다. 지연 디코딩이 있으면 패킷 한 개마다 프레임 한 개를 얻는다는 가정이 성립하지 않습니다. 예제는 패킷을 보낸 뒤 더 꺼낼 프레임이 없을 때까지 수신하고, 입력 EOF에서는 NULL 패킷으로 디코더를 비웁니다.
+
+![프레임 두 장을 붙잡아 두는 디코더에 패킷 여섯 개를 보냈을 때 처음 두 번은 프레임이 없고 NULL 패킷 뒤에 남은 두 장이 나오는 예](../../web/figures/02-decode-3.png)
 
 ## 소스 읽기
 

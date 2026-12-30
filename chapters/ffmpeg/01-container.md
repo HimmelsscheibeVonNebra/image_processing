@@ -6,6 +6,8 @@
 
 `time_base = 1/1000`인 스트림에서 `PTS = 750`은 0.75초입니다. 같은 컨테이너 안에서도 오디오와 영상 스트림의 time base는 다를 수 있으므로 서로 다른 스트림의 정수 PTS를 그대로 비교하면 안 됩니다.
 
+![time base가 1/1000인 영상 스트림의 PTS 750과 1/48000인 오디오 스트림의 PTS 36000이 같은 0.75초를 가리키는 시간축](../../web/figures/01-container-2.png)
+
 컨테이너는 서로 다른 스트림과 메타데이터를 담습니다. 디먹서는 스트림별 압축 패킷을 꺼내고, 디코더는 패킷으로 영상 프레임을 복원합니다. PTS는 표시 시각을, DTS는 디코딩 시각을 나타냅니다. 각각의 정수 값에 스트림의 time base를 곱하면 초 단위 시각을 구할 수 있습니다. PTS와 DTS는 프레임 순서 재배열이 있을 때 달라질 수 있습니다.
 
 ## 소스 읽기
@@ -21,6 +23,8 @@ ffprobe -v error -select_streams v:0 -show_packets \
 ```
 
 출력에서 패킷 세 개를 골라 시각을 직접 환산합니다. 이어서 `ffmpeg -i out/ffmpeg/input.mkv -c copy out/ffmpeg/copy.mkv`를 실행하고 재인코딩 없이 패킷을 새 파일에 쓰는 경로를 그립니다.
+
+![input.mkv의 패킷 20개 가운데 PTS 300, 700, 1900에 time base 1/1000을 곱해 0.3초, 0.7초, 1.9초를 구하는 예](../../web/figures/01-container-3.png)
 
 [FFmpeg 소스](https://github.com/FFmpeg/FFmpeg) · [ffprobe 문서](https://ffmpeg.org/ffprobe.html)
 

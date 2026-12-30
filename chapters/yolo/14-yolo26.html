@@ -23,10 +23,12 @@
 <p><img alt="입력 텐서에서 종단 간 예측을 거쳐 검출 결과가 나오는 경로" src="../../web/figures/14-yolo26.png" /></p>
 <h2>핵심 이론</h2>
 <p>내보낸 모델을 비교할 때는 resize·letterbox 방식과 좌표 복원, 후처리 포함 여부를 먼저 맞춥니다. 배포 지연은 추론만 잰 값과 전처리부터 최종 박스가 나올 때까지 잰 값의 차이를 함께 기록합니다.</p>
+<p><img alt="1280×720 프레임을 letterbox와 단순 resize로 640×640에 맞췄을 때 같은 박스의 좌표가 달라지고, letterbox 좌표를 여백과 배율로 원래 좌표로 복원하는 계산" src="../../web/figures/14-yolo26-2.png" /></p>
 <h2>학습 목표</h2>
 <p>Ultralytics 계열의 종단 간 추론과 경량 검출 헤드를 살펴본다. 내보내기 결과는 백엔드와 실행 모드에 따라 검증한다.</p>
 <h2>실습</h2>
 <p>같은 입력으로 YOLO11과 비교하고 전처리·추론·후처리 시간을 분리해 기록한다. 계산 과정이나 실행 환경, 관찰 결과를 실습 기록에 남긴다.</p>
+<p><img alt="후처리가 모델 밖에 있는 내보내기와 안에 포함된 내보내기에서 모델만 잰 시간 구간이 서로 다른 작업을 담고, 전체 구간은 프레임 입력부터 최종 박스까지인 것을 보여 주는 막대" src="../../web/figures/14-yolo26-3.png" /></p>
 <h2>확인 문제</h2>
 <p>모델 포맷을 바꾼 후 허용할 좌표·점수 오차를 어떻게 정할 것인가?</p>
 <p><a href="https://docs.ultralytics.com/models/yolo26/">원 논문 또는 공식 구현</a> · <a href="../foundations/04-detection.html">검출 공통 실습</a></p></article><nav class="sequence" aria-label="챕터 이동"><a class="button" href="13-yolov13.html">← 이전 · YOLOv13 · 하이퍼그래프 기반 시각 관계</a></nav></main>

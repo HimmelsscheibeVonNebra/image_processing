@@ -23,10 +23,12 @@
 <p><img alt="CSPDarknet53에서 SPP와 PAN을 거쳐 검출 헤드로 이어지는 구조" src="../../web/figures/04-yolov4.png" /></p>
 <h2>핵심 이론</h2>
 <p>SPP는 서로 다른 풀링 범위에서 얻은 응답을 묶어 문맥을 넓히고, PAN 방식의 특징 집계는 해상도가 다른 단계의 정보를 연결합니다. Mosaic처럼 학습 이미지에 적용하는 기법은 배포 그래프의 추론 연산과 별개로 비교합니다.</p>
+<p><img alt="13×13 특징 맵에 5·9·13 크기의 최대 풀링을 stride 1로 적용해 같은 크기의 맵 네 장을 얻는 SPP의 계산 예" src="../../web/figures/04-yolov4-2.png" /></p>
 <h2>학습 목표</h2>
 <p>백본의 특징을 SPP와 PAN 계열 구성에서 결합한다. Mosaic은 학습 입력을 만드는 증강 기법이다.</p>
 <h2>실습</h2>
 <p>합성 이미지 네 장을 한 장으로 배치하고 이동·축소한 상자를 새 경계로 자른다. 계산 과정이나 실행 환경, 관찰 결과를 실습 기록에 남긴다.</p>
+<p><img alt="합성 이미지 네 장을 0.75배로 줄여 320×320 한 장에 배치하고 상자를 이동·축소한 뒤 경계에서 잘라 남은 면적 비율을 구한 Mosaic 예" src="../../web/figures/04-yolov4-3.png" /></p>
 <h2>확인 문제</h2>
 <p>작게 잘린 상자를 라벨에 남길 기준은 무엇인가?</p>
 <p><a href="https://arxiv.org/abs/2004.10934">원 논문 또는 공식 구현</a> · <a href="../foundations/04-detection.html">검출 공통 실습</a></p></article><nav class="sequence" aria-label="챕터 이동"><a class="button" href="03-yolov3.html">← 이전 · YOLOv3 · 세 스케일의 검출</a><a class="button" href="05-yolov5.html">다음 → · YOLOv5 · 학습·검증·내보내기 흐름</a></nav></main>
